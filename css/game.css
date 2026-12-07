@@ -460,7 +460,7 @@
 }
 
 .result .btn {
-  justify-self: start;
+  align-self: flex-start;
 }
 
 /* Vault: the profile sections being unlocked
@@ -531,11 +531,14 @@
 .vault__redacted span:nth-child(2) { width: 60%; }
 .vault__redacted span:nth-child(3) { width: 72%; }
 
-.vault__content .education {
+/* Profile content shown inside the game sits one step smaller than on About */
+.vault__content .education,
+.summary__section .education {
   font-size: var(--text-base);
 }
 
-.vault__content .education__school {
+.vault__content .education__school,
+.summary__section .education__school {
   font-size: var(--text-lg);
 }
 
