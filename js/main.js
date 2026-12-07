@@ -236,7 +236,7 @@
       var button = document.createElement('button');
       button.type = 'button';
       button.className = link.className;
-      button.setAttribute('aria-label', link.getAttribute('aria-label'));
+      button.setAttribute('aria-label', 'Play video: ' + facade.getAttribute('data-video-title'));
       while (link.firstChild) button.appendChild(link.firstChild);
       link.replaceWith(button);
 
