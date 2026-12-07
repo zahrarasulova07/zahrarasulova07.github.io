@@ -27,6 +27,8 @@
   var finishOverlay = root.querySelector('[data-runner-finish]');
   var finishStats = root.querySelector('[data-finish-stats]');
   var finishList = root.querySelector('[data-finish-list]');
+  var autoRunButton = root.querySelector('[data-runner-autorun]');
+  var touchButtons = Array.prototype.slice.call(root.querySelectorAll('[data-touch]'));
   var canvas = stage.querySelector('canvas');
   var ctx = canvas.getContext('2d');
   var motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -34,17 +36,24 @@
   /* Config ---------------------------------------------------------------- */
   var VIEW_H = 360;
   var CONFIG = {
-    speed: 230,            // units per second
+    speed: 230,            // top running speed, units per second
+    accel: 1800,           // speeding up: full speed in ~0.13 s
+    decel: 1300,           // letting go: a short natural slowdown (~0.18 s)
+    airControl: 0.75,      // steering strength while in the air
     gravity: 2500,         // units per second²
     jump: 800,             // first jump velocity
     doubleJump: 720,       // second jump velocity (in the air)
     coyote: 0.1,           // seconds you can still jump after leaving a roof
     buffer: 0.12,          // seconds a too-early press is remembered
     respawnPause: 0.7,     // seconds of stillness after a fall
-    heroScreenX: 0.3,      // hero sits at 30% of the view width
+    heroScreenX: 0.32,     // camera anchor when facing right (share of view width)
+    heroScreenXLeft: 0.62, // camera anchor when facing left: look back the way she runs
+    minCamera: -20,        // the camera never shows much left of the start
     calmFactor: 0.7        // reduced motion: same arcs, 70% speed
   };
   var FOOT = 5;            // half the hero's footprint, in units
+  var START_X = 140;       // spawn point; she can't run further left than LEFT_LIMIT
+  var LEFT_LIMIT = 16;
   var CHECKPOINTS = [3, 7, 11, 15, 19, 23]; // building indices with a rose window
   var LAST = 27;                            // final rooftop, in front of the tower
   var PARALLAX = { stars: 0.02, tower: 0.12, far: 0.25, mid: 0.5 };
@@ -144,11 +153,16 @@
     return null;
   }
 
-  /* A building whose wall she runs into this frame (feet below its roof). */
-  function wallBetween(fromX, toX, feetY) {
+  /* Where she stops if she runs into a wall this frame (feet below its roof),
+     in either direction; null when the way is clear. */
+  function wallStop(fromX, toX, feetY) {
     for (var i = 0; i < city.length; i++) {
-      var edge = city[i].x + city[i].inset;
-      if (fromX + FOOT <= edge && toX + FOOT > edge && feetY > city[i].roof + 2) return city[i];
+      var b = city[i];
+      if (feetY <= b.roof + 2) continue;
+      var leftEdge = b.x + b.inset;
+      var rightEdge = b.x + b.w - b.inset;
+      if (toX > fromX && fromX + FOOT <= leftEdge && toX + FOOT > leftEdge) return leftEdge - FOOT - 0.01;
+      if (toX < fromX && fromX - FOOT >= rightEdge && toX - FOOT < rightEdge) return rightEdge + FOOT + 0.01;
     }
     return null;
   }
@@ -164,7 +178,7 @@
     canvas.height = Math.round(rect.height * view.dpr);
     view.unit = rect.height / VIEW_H;
     view.w = rect.width / view.unit;
-    if (mode !== 'running') camX = hero.x - view.w * CONFIG.heroScreenX;
+    if (mode !== 'running') camX = cameraTarget();
     render(0);
   }
 
@@ -178,16 +192,22 @@
   var lastSafe = null;
   var falls = 0;
   var effects = [];
+  var camAnchor = CONFIG.heroScreenX;
+
+  function cameraTarget() {
+    return Math.max(CONFIG.minCamera, hero.x - view.w * camAnchor);
+  }
 
   function resetHero() {
     lastSafe = city[0];
     hero = {
-      x: 140, y: city[0].roof, vy: 0, phase: 0,
+      x: START_X, y: city[0].roof, vx: 0, vy: 0, facing: 1, phase: 0,
       onGround: true, jumps: 0, coyote: 0, buffer: 0, respawn: 0,
       scarf: []
     };
-    for (var i = 0; i < 9; i++) hero.scarf.push({ x: -i * 5, y: 0 });
-    camX = hero.x - view.w * CONFIG.heroScreenX;
+    for (var i = 0; i < 9; i++) hero.scarf.push({ x: -i * 3, y: i });
+    camAnchor = CONFIG.heroScreenX;
+    camX = cameraTarget();
     falls = 0;
     effects = [];
     collected = 0;
@@ -392,13 +412,21 @@
   }
 
   /* The heroine: original silhouette, drawn from simple shapes ------------ */
+  /* 0 when standing still, 1 at full running speed */
+  function runAmount() {
+    return Math.min(1, Math.abs(hero.vx || 0) / (CONFIG.speed * speedFactor()));
+  }
+
   function updateScarf(dt) {
     var amp = calm() ? 0.4 : 1;
+    var run = Math.max(runAmount(), hero.onGround ? 0 : 0.6);
     var smooth = 1 - Math.pow(0.001, dt);
     for (var i = 1; i < hero.scarf.length; i++) {
+      // running: streams out behind her; standing: hangs and sways gently
       var target = {
-        x: -i * 5.4,
-        y: Math.sin(clock * 10 - i * 0.9) * i * 0.45 * amp - hero.vy * 0.01 * i
+        x: -i * (2.2 + 3.2 * run),
+        y: Math.sin(clock * (3 + 7 * run) - i * 0.9) * i * (0.15 + 0.3 * run) * amp +
+          i * (1 - run) * 1.1 - hero.vy * 0.01 * i
       };
       hero.scarf[i].x += (target.x - hero.scarf[i].x) * smooth;
       hero.scarf[i].y += (target.y - hero.scarf[i].y) * smooth;
@@ -420,13 +448,16 @@
   function drawHero() {
     var x = hero.x - camX;
     var y = hero.y;
-    var airborne = Math.abs(hero.vy) > 1;
-    var swing = airborne ? 0.5 : mode === 'running' ? Math.sin(hero.phase) : 0;
-    var lift = airborne ? 0 : Math.abs(Math.cos(hero.phase)) * 1.6;
+    var airborne = !hero.onGround;
+    var run = runAmount();
+    var swing = airborne ? 0.5 : Math.sin(hero.phase) * run;
+    var breathe = calm() ? 0 : Math.sin(clock * 2.2) * 0.45 * (1 - run);
+    var lift = airborne ? 0 : Math.abs(Math.cos(hero.phase)) * 1.6 * run + breathe;
 
     ctx.save();
     if (hero.respawn > 0) ctx.globalAlpha = calm() ? 0.55 : 0.35 + Math.abs(Math.sin(clock * 18)) * 0.6;
     ctx.translate(x, y - lift);
+    ctx.scale(hero.facing, 1);   // she turns around to face where she runs
 
     // scarf ribbon (behind the body), anchored at the neck
     var neckX = -2, neckY = -33;
@@ -456,7 +487,7 @@
 
     // body: hooded jacket, leaning into the run
     ctx.save();
-    ctx.rotate(0.12);
+    ctx.rotate(0.02 + 0.1 * run);   // leans into the run, upright when idle
     ctx.fillStyle = palette.ink;
     ctx.beginPath();
     ctx.moveTo(-6, -33);
@@ -588,7 +619,9 @@
     falls += 1;
     hero.x = lastSafe.x + lastSafe.inset + 30;
     hero.y = lastSafe.roof;
+    hero.vx = 0;
     hero.vy = 0;
+    hero.facing = 1;
     hero.onGround = true;
     hero.jumps = 0;
     hero.buffer = 0;
@@ -609,12 +642,22 @@
         hero.coyote = Math.max(0, hero.coyote - dt);
         hero.buffer = Math.max(0, hero.buffer - dt);
 
-        var speed = CONFIG.speed * k;
-        var nextX = hero.x + speed * dt;
-        var wall = wallBetween(hero.x, nextX, hero.y);
-        if (wall) nextX = wall.x + wall.inset - FOOT - 0.01;
+        // horizontal: accelerate toward the input, ease to a stop without it
+        var dir = inputDirection();
+        var top = CONFIG.speed * k;
+        var control = hero.onGround ? 1 : CONFIG.airControl;
+        var target = dir * top;
+        var rate = (dir !== 0 ? CONFIG.accel : CONFIG.decel) * k * k * control;
+        if (hero.vx < target) hero.vx = Math.min(target, hero.vx + rate * dt);
+        else if (hero.vx > target) hero.vx = Math.max(target, hero.vx - rate * dt);
+        if (dir !== 0) hero.facing = dir;
+
+        var nextX = hero.x + hero.vx * dt;
+        var stop = wallStop(hero.x, nextX, hero.y);
+        if (stop !== null) { nextX = stop; hero.vx = 0; }
+        if (nextX < LEFT_LIMIT) { nextX = LEFT_LIMIT; hero.vx = 0; }
         hero.x = nextX;
-        hero.phase += speed * dt * 0.085;
+        hero.phase += Math.abs(hero.vx) * dt * 0.085;
 
         var support = supportAt(hero.x);
         if (hero.onGround) {
@@ -647,8 +690,10 @@
       }
     }
 
-    var targetCam = hero.x - view.w * CONFIG.heroScreenX;
-    camX += (targetCam - camX) * Math.min(1, dt * 6);
+    // the camera leads in the direction she faces
+    var wantAnchor = hero.facing > 0 ? CONFIG.heroScreenX : CONFIG.heroScreenXLeft;
+    camAnchor += (wantAnchor - camAnchor) * Math.min(1, dt * 2.5);
+    camX += (cameraTarget() - camX) * Math.min(1, dt * 6);
   }
 
   /* Loop: only runs while something moves -------------------------------- */
@@ -690,11 +735,14 @@
   function begin() {
     setMode('running');
     stage.focus({ preventScroll: true });
-    announce('Running. Jump with Space, the Up arrow or a tap.');
+    announce(autoRun
+      ? 'Running by herself. Jump with Space or the Up arrow.'
+      : 'Go. Hold the Right arrow to run, Space to jump.');
   }
 
   function pause() {
     if (mode !== 'running') return;
+    releaseAll();
     setMode('paused');
     pausedOverlay.querySelector('[tabindex="-1"]').focus({ preventScroll: true });
     announce('Paused.');
@@ -751,6 +799,7 @@
 
   function finish() {
     setMode('finishing');
+    hero.vx = 0;
     hero.vy = 0;
     skyStroke.classList.remove('brush-stroke--animate');
     void skyStroke.getBoundingClientRect();
@@ -782,14 +831,61 @@
 
   /* Input ----------------------------------------------------------------- */
   var JUMP_KEYS = [' ', 'Spacebar', 'ArrowUp', 'w', 'W'];
+  var RIGHT_KEYS = ['ArrowRight', 'Right', 'd', 'D'];
+  var LEFT_KEYS = ['ArrowLeft', 'Left', 'a', 'A'];
+  var AUTORUN_KEY = 'zr-runner-autorun';
+  var autoRun = false;
+
+  /* Each held key or touch is its own source, so multi-touch and
+     overlapping keys never cancel each other out. */
+  var held = { left: {}, right: {} };
+
+  function setHeld(direction, source, on) {
+    if (on) held[direction][source] = true;
+    else delete held[direction][source];
+  }
+
+  function holding(direction) {
+    return Object.keys(held[direction]).length > 0;
+  }
+
+  function releaseAll() {
+    held.left = {};
+    held.right = {};
+    touchButtons.forEach(function (button) { button.classList.remove('is-pressed'); });
+  }
+
+  function inputDirection() {
+    var left = holding('left');
+    var right = holding('right');
+    if (left && !right) return -1;
+    if (right || autoRun) return left ? 0 : 1;
+    return 0;
+  }
+
+  function setAutoRun(on, speak) {
+    autoRun = on;
+    autoRunButton.setAttribute('aria-pressed', String(on));
+    try { window.sessionStorage.setItem(AUTORUN_KEY, on ? '1' : '0'); } catch (error) { /* not remembered */ }
+    if (speak) announce(on ? 'Auto-run on. She runs right by herself; you only jump.' : 'Auto-run off. Hold Right or Left to move.');
+  }
 
   function typingTarget(el) {
     return el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
   }
 
   document.addEventListener('keydown', function (event) {
-    if (root.hidden || typingTarget(event.target) || event.repeat) return;
+    if (root.hidden || typingTarget(event.target)) return;
     var onStage = event.target === stage || event.target === document.body;
+    var direction = RIGHT_KEYS.indexOf(event.key) > -1 ? 'right' : LEFT_KEYS.indexOf(event.key) > -1 ? 'left' : null;
+
+    if (direction && onStage) {
+      event.preventDefault();
+      if (mode === 'ready') begin();
+      setHeld(direction, 'key:' + event.key.toLowerCase(), true);
+      return;
+    }
+    if (event.repeat) return;
 
     if (event.key === 'Escape' && mode === 'card') {
       continueRun();
@@ -807,8 +903,50 @@
     }
   });
 
+  document.addEventListener('keyup', function (event) {
+    var direction = RIGHT_KEYS.indexOf(event.key) > -1 ? 'right' : LEFT_KEYS.indexOf(event.key) > -1 ? 'left' : null;
+    if (direction) setHeld(direction, 'key:' + event.key.toLowerCase(), false);
+  });
+  window.addEventListener('blur', releaseAll);
+
+  /* On-screen touch controls: hold ◀ / ▶, tap Jump; each finger is tracked */
+  touchButtons.forEach(function (button) {
+    var action = button.getAttribute('data-touch');
+
+    button.addEventListener('pointerdown', function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (mode !== 'running') return;
+      try { button.setPointerCapture(event.pointerId); } catch (error) { /* older browsers */ }
+      button.classList.add('is-pressed');
+      if (action === 'jump') requestJump();
+      else setHeld(action, 'pointer:' + event.pointerId, true);
+    });
+
+    function release(event) {
+      button.classList.remove('is-pressed');
+      if (action !== 'jump') setHeld(action, 'pointer:' + event.pointerId, false);
+    }
+    button.addEventListener('pointerup', release);
+    button.addEventListener('pointercancel', release);
+    button.addEventListener('lostpointercapture', release);
+    button.addEventListener('contextmenu', function (event) { event.preventDefault(); });
+
+    /* Keyboard activation of a touch button (Enter/Space): a short step or a jump */
+    button.addEventListener('click', function (event) {
+      if (event.detail !== 0 || mode !== 'running') return;
+      if (action === 'jump') { requestJump(); return; }
+      setHeld(action, 'click', true);
+      window.setTimeout(function () { setHeld(action, 'click', false); }, 350);
+    });
+  });
+
+  autoRunButton.addEventListener('click', function () {
+    setAutoRun(!autoRun, true);
+  });
+
   stage.addEventListener('pointerdown', function (event) {
-    if (event.target.closest('.runner__overlay')) return;
+    if (event.target.closest('.runner__overlay') || event.target.closest('.runner__touch')) return;
     if (mode === 'running') {
       event.preventDefault();
       requestJump();
@@ -827,7 +965,7 @@
   root.querySelector('[data-runner-again]').addEventListener('click', playAgain);
 
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) pause();
+    if (document.hidden) { releaseAll(); pause(); }
     else ensureLoop();
   });
 
@@ -841,6 +979,7 @@
   stage.hidden = false;
   hud.hidden = false;
   allSection.hidden = true;     // without JS the list simply stays visible
+  try { setAutoRun(window.sessionStorage.getItem(AUTORUN_KEY) === '1', false); } catch (error) { setAutoRun(false, false); }
   readPalette();
   resetHero();
   resize();

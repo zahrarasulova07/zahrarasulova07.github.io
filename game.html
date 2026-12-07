@@ -55,6 +55,7 @@
         </p>
         <div class="runner__controls">
           <button class="btn btn--quiet runner__pause" type="button" data-runner-pause disabled>Pause</button>
+          <button class="runner__toggle" type="button" aria-pressed="false" data-runner-autorun><span class="runner__switch" aria-hidden="true"></span>Auto-run</button>
           <a class="runner__skip" href="#runner-all" data-runner-skip>Skip the game — read everything</a>
         </div>
       </div>
@@ -66,14 +67,25 @@
           <path class="brush-stroke__bristle" d="M40 30C160 26 300 22 470 20"/>
         </svg>
 
+        <div class="runner__touch" data-runner-touch>
+          <div class="runner__touch-group">
+            <button class="runner__touch-btn" type="button" data-touch="left" aria-label="Run left"><svg class="runner__touch-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5 8 12l7 7"/></svg></button>
+            <button class="runner__touch-btn" type="button" data-touch="right" aria-label="Run right"><svg class="runner__touch-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></button>
+          </div>
+          <button class="runner__touch-btn runner__touch-btn--jump" type="button" data-touch="jump" aria-label="Jump">Jump</button>
+        </div>
+
         <div class="runner__overlay" data-runner-start>
           <div class="runner__panel">
             <h3 class="runner__panel-title">Ready when you are</h3>
             <ul class="runner__keys">
-              <li><span class="runner__key-combo"><kbd>Space</kbd> <kbd>↑</kbd> or tap</span> jump</li>
+              <li><span class="runner__key-combo"><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd></span> run (hold)</li>
+              <li><span class="runner__key-combo"><kbd>Space</kbd> <kbd>↑</kbd> or <kbd>W</kbd></span> jump</li>
               <li><span class="runner__key-combo">Again in the air</span> double jump</li>
               <li><span class="runner__key-combo"><kbd>P</kbd></span> pause</li>
+              <li class="runner__keys-touch"><span class="runner__key-combo">◀ ▶ and Jump</span> on-screen buttons</li>
             </ul>
+            <p class="runner__note">Holding a key is tiring? Switch on Auto-run above the game and she runs by herself.</p>
             <button class="btn btn--primary" type="button" data-runner-begin>Start running</button>
           </div>
         </div>
@@ -105,7 +117,7 @@
           </div>
         </div>
       </div>
-      <p class="visually-hidden" id="runner-help">Jump with Space, the Up arrow, a click or a tap. Press again in the air for a double jump. P pauses the run.</p>
+      <p class="visually-hidden" id="runner-help">Hold the Right or Left arrow, or D and A, to run; let go to stop. Space, the Up arrow or W jumps, and pressing again in the air double-jumps. P pauses. Auto-run, next to Pause, makes her run right by herself. On touch screens, use the on-screen Run left, Run right and Jump buttons.</p>
       <p class="visually-hidden" role="status" data-runner-live></p>
 
       <section class="runner-all" id="runner-all" tabindex="-1" aria-labelledby="runner-all-title" data-runner-all>
