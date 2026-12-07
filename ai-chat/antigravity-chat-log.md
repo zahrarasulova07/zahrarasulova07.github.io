@@ -208,3 +208,21 @@ Committed and pushed to `origin/main` with message `"Add Projects page with vide
 **Files changed:** projects.html, css/style.css, ai-chat/antigravity-chat-log.md
 
 ---
+
+## [2026-12-07 12:30] Request #5
+**User:**
+I added assets/images/profile.png. Check that it loads correctly on the Home
+page, then commit and push ("Add profile photo").
+
+**Antigravity:**
+I checked the profile photo and caught a filename case mismatch that would have broken on GitHub Pages:
+
+- The file was originally named `assets/images/Profile.PNG`, whereas [index.html](file:///Users/zahrarasulova/Documents/zahrarasulova07.github.io/index.html#L24) references `assets/images/profile.png`. On Linux/GitHub Pages (which is case-sensitive), `Profile.PNG` would have caused a 404.
+- I renamed it to lowercase [assets/images/profile.png](file:///Users/zahrarasulova/Documents/zahrarasulova07.github.io/assets/images/profile.png) and verified it is a valid `1206 x 1206` PNG image (`2,228,819` bytes).
+- Tested over a local Python HTTP server: `GET /assets/images/profile.png` returned `200 OK` (`Content-type: image/png`), matching the `<img src="assets/images/profile.png" alt="Zahra Rasulova" class="profile-photo">` tag in [index.html](file:///Users/zahrarasulova/Documents/zahrarasulova07.github.io/index.html#L24). (Note: live Chrome DevTools rendering was unavailable in this environment, so verification was done via file inspection and local HTTP check.)
+
+Committed and pushed to `origin/main` with message `"Add profile photo"`.
+
+**Files changed:** assets/images/profile.png, ai-chat/antigravity-chat-log.md
+
+---
