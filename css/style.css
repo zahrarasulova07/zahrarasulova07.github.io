@@ -1,62 +1,523 @@
+/* ==========================================================================
+   Ink & Cipher — Zahra Rasulova portfolio
+   1. Design tokens
+   2. Base & typography
+   3. Utilities
+   4. Components: header/nav, buttons, footer
+   5. Page sections
+   6. Reduced motion
+   ========================================================================== */
+
+/* 1. Design tokens
+   ========================================================================== */
+:root {
+  /* Color — aubergine ink base, one rose accent, apricot as supporting tone.
+     Contrast (WCAG 2.x) against --color-bg #241420:
+     text 15.47 · text-muted 8.82 · accent 7.20 · support 10.65
+     --color-on-accent on --color-accent: 7.20 (hover: 8.79) */
+  --color-bg: #241420;
+  --color-surface: #2f1b2a;
+  --color-surface-raised: #3a2234;
+  --color-border: #553a4e;          /* decorative separation only */
+  --color-border-strong: #b9527c;   /* 3.81:1 — interactive outlines */
+  --color-text: #f8eef2;
+  --color-text-muted: #c7b2bf;
+  --color-accent: #f283ab;          /* rose */
+  --color-accent-hover: #f79dbd;
+  --color-accent-wash: rgb(242 131 171 / 0.12);
+  --color-on-accent: #241420;
+  --color-support: #f4bf95;         /* apricot */
+  --color-header-glass: rgb(36 20 32 / 0.82);
+
+  /* Typography */
+  --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --font-body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5625rem;
+  --text-2xl: clamp(1.75rem, 1.4rem + 1.5vw, 2.25rem);
+  --text-3xl: clamp(2.25rem, 1.6rem + 3vw, 3.25rem);
+  --text-display: clamp(2.75rem, 1.5rem + 6vw, 5.25rem);
+
+  --leading-tight: 1.08;
+  --leading-snug: 1.3;
+  --leading-body: 1.65;
+  --measure: 65ch;                  /* comfortable text column */
+
+  /* Spacing (4px rhythm) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+  --gutter: clamp(1.25rem, 4vw, 2.5rem);
+  --content-max: 70rem;
+  --header-height: 4.25rem;
+  --touch-target: 2.75rem;          /* 44px minimum */
+
+  /* Radii — scaled by hierarchy, not one value everywhere */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.5rem;
+  --radius-pill: 999px;
+
+  /* Shadows — tinted with the base hue, never neutral grey */
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 18px 40px -24px rgb(10 3 8 / 0.8);
+  --shadow-header: 0 10px 30px -18px rgb(10 3 8 / 0.9);
+
+  /* Motion — enter slower than exit; press is the fastest */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --dur-press: 140ms;
+  --dur-exit: 140ms;
+  --dur-enter: 200ms;
+  --press-scale: 0.97;
+  --menu-shift: -0.5rem;
+
+  /* Focus */
+  --focus-ring: 2px solid var(--color-accent);
+  --focus-offset: 3px;
+
+  color-scheme: dark;
+}
+
+/* 2. Base & typography
+   ========================================================================== */
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scrollbar-color: var(--color-border-strong) var(--color-bg);
+  scroll-padding-top: calc(var(--header-height) + var(--space-4));
+}
+
 body {
   margin: 0;
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  font-family: system-ui, -apple-system, sans-serif;
-  line-height: 1.6;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
 }
 
-header {
-  border-bottom: 1px solid #ddd;
-  padding: 1rem 1.5rem;
-}
-
-nav ul {
-  list-style: none;
+h1,
+h2,
+h3 {
   margin: 0;
-  padding: 0;
-  display: flex;
-  gap: 1.5rem;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-optical-sizing: auto;
+  font-variation-settings: "SOFT" 60;
+  line-height: var(--leading-tight);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 
-nav a {
-  text-decoration: none;
-  color: inherit;
+h1 { font-size: var(--text-3xl); }
+h2 { font-size: var(--text-2xl); line-height: var(--leading-snug); }
+h3 { font-size: var(--text-xl); line-height: var(--leading-snug); }
+
+p {
+  margin: 0;
+  max-width: var(--measure);
+  text-wrap: pretty;
 }
 
-nav a[aria-current="page"] {
-  font-weight: 600;
-  text-decoration: underline;
+a {
+  color: var(--color-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+img,
+svg,
+iframe {
+  display: block;
+  max-width: 100%;
+}
+
+::selection {
+  background-color: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+/* WebKit/Blink scrollbar (Firefox uses scrollbar-color above) */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--color-border);
+  border: 3px solid var(--color-bg);
+  border-radius: var(--radius-pill);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-border-strong);
 }
 
 main {
   flex: 1;
-  width: 100%;
-  max-width: 800px;
-  margin: 0 auto;
-  padding: 2rem 1.5rem;
+  width: min(100% - 2 * var(--gutter), var(--content-max));
+  margin-inline: auto;
+  padding-block: var(--space-7) var(--space-9);
 }
 
+/* 3. Utilities
+   ========================================================================== */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: currentColor;
+}
+
+/* 4. Components
+   ========================================================================== */
+
+/* Header & navigation ---------------------------------------------------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background-color: var(--color-header-glass);
+  border-bottom: 1px solid transparent;
+  transition:
+    border-color var(--dur-enter) ease,
+    box-shadow var(--dur-enter) ease;
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .site-header {
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+  }
+}
+
+.site-header--scrolled {
+  border-bottom-color: var(--color-border);
+  box-shadow: var(--shadow-header);
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: min(100% - 2 * var(--gutter), var(--content-max));
+  min-height: var(--header-height);
+  margin-inline: auto;
+}
+
+.nav__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav__link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-decoration: none;
+  transition: color var(--dur-exit) ease;
+}
+
+/* Painted underline marks the current page */
+.nav__link::after {
+  content: "";
+  position: absolute;
+  left: var(--space-3);
+  right: var(--space-3);
+  bottom: 0.55rem;
+  height: 2px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--dur-exit) var(--ease-out);
+}
+
+.nav__link[aria-current="page"] {
+  color: var(--color-text);
+}
+
+.nav__link[aria-current="page"]::after {
+  transform: scaleX(1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav__link:hover {
+    color: var(--color-text);
+    transition-duration: var(--dur-enter);
+  }
+
+  .nav__link:not([aria-current="page"]):hover::after {
+    transform: scaleX(0.35);
+    transition-duration: var(--dur-enter);
+  }
+}
+
+/* Hamburger toggle (shown by JS on small screens only) */
+.nav__toggle {
+  display: none;
+  position: relative;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  margin-right: calc(var(--space-2) * -1);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+
+.nav__toggle:active {
+  transform: scale(var(--press-scale));
+}
+
+.nav__toggle-icon,
+.nav__toggle-icon::before {
+  position: absolute;
+  left: 50%;
+  width: 1.375rem;
+  height: 2px;
+  margin-left: -0.6875rem;
+  border-radius: var(--radius-pill);
+  background-color: currentColor;
+  transition: transform var(--dur-enter) var(--ease-out);
+}
+
+.nav__toggle-icon {
+  top: calc(50% - 4px);
+}
+
+.nav__toggle-icon::before {
+  content: "";
+  top: 8px;
+  left: 0;
+  margin-left: 0;
+}
+
+.nav--open .nav__toggle-icon {
+  transform: translateY(4px) rotate(45deg);
+}
+
+.nav--open .nav__toggle-icon::before {
+  transform: translateY(-8px) rotate(-90deg);
+}
+
+@media (max-width: 39.99em) {
+  .nav--enhanced .nav__toggle {
+    display: block;
+  }
+
+  .nav--enhanced .nav__list {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    gap: 0;
+    padding: var(--space-2) var(--gutter) var(--space-5);
+    background-color: var(--color-bg);
+    border-bottom: 1px solid var(--color-border);
+    box-shadow: var(--shadow-header);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(var(--menu-shift));
+    transition:
+      opacity var(--dur-exit) ease,
+      transform var(--dur-exit) var(--ease-out),
+      visibility 0s linear var(--dur-exit);
+  }
+
+  .nav--enhanced.nav--open .nav__list {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+      opacity var(--dur-enter) ease,
+      transform var(--dur-enter) var(--ease-out),
+      visibility 0s;
+  }
+
+  .nav--enhanced .nav__link {
+    width: 100%;
+    min-height: 3rem;
+    font-size: var(--text-lg);
+  }
+
+  .nav--enhanced .nav__link::after {
+    right: auto;
+    width: 1.5rem;
+  }
+}
+
+/* Buttons ---------------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 3rem;
+  padding: 0 var(--space-5);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  color: var(--color-accent);
+  font: 500 var(--text-base) / 1 var(--font-body);
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--dur-exit) ease,
+    border-color var(--dur-exit) ease,
+    color var(--dur-exit) ease,
+    transform var(--dur-press) var(--ease-out);
+}
+
+.btn:active {
+  transform: scale(var(--press-scale));
+}
+
+.btn--primary {
+  border-color: var(--color-accent);
+  background-color: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover {
+    border-color: var(--color-accent);
+    background-color: var(--color-accent-wash);
+    transition-duration: var(--dur-enter), var(--dur-enter), var(--dur-enter), var(--dur-press);
+  }
+
+  .btn--primary:hover {
+    border-color: var(--color-accent-hover);
+    background-color: var(--color-accent-hover);
+  }
+}
+
+/* Footer ----------------------------------------------------------------- */
+.site-footer {
+  border-top: 1px solid var(--color-border);
+}
+
+.site-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  width: min(100% - 2 * var(--gutter), var(--content-max));
+  margin-inline: auto;
+  padding-block: var(--space-5);
+}
+
+.site-footer__copy {
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.social {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-muted);
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color var(--dur-exit) ease,
+    border-color var(--dur-exit) ease,
+    background-color var(--dur-exit) ease,
+    transform var(--dur-press) var(--ease-out);
+}
+
+.icon-btn:active {
+  transform: scale(var(--press-scale));
+  color: var(--color-accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .icon-btn:hover {
+    border-color: var(--color-accent);
+    background-color: var(--color-accent-wash);
+    color: var(--color-accent);
+    transition-duration: var(--dur-enter), var(--dur-enter), var(--dur-enter), var(--dur-press);
+  }
+}
+
+/* 5. Page sections (restyled in later steps)
+   ========================================================================== */
 .hero {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.75rem;
-}
-
-.hero h1 {
-  margin: 0.5rem 0 0;
-}
-
-.hero p {
-  margin: 0;
+  gap: var(--space-3);
 }
 
 .profile-photo {
@@ -64,128 +525,91 @@ main {
   height: 160px;
   border-radius: 50%;
   object-fit: cover;
-  display: block;
-  border: 1px solid #ddd;
 }
 
 .subtitle {
-  color: #555;
-  font-weight: 500;
+  color: var(--color-text-muted);
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: 0.75rem;
-}
-
-.btn {
-  display: inline-block;
-  padding: 0.55rem 1.1rem;
-  border: 1px solid #333;
-  border-radius: 4px;
-  text-decoration: none;
-  color: inherit;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
 }
 
 .about-section {
-  margin-bottom: 2rem;
+  margin-bottom: var(--space-6);
 }
 
 .about-section h1,
 .about-section h2 {
-  margin-top: 0;
-  margin-bottom: 0.75rem;
-}
-
-.about-section p {
-  margin: 0;
+  margin-bottom: var(--space-3);
 }
 
 .achievements-list {
   margin: 0;
-  padding-left: 1.25rem;
-}
-
-.achievements-list li + li {
-  margin-top: 0.5rem;
+  padding-left: var(--space-5);
 }
 
 .tags {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .tags li {
-  padding: 0.3rem 0.75rem;
-  border: 1px solid #ccc;
-  border-radius: 999px;
-  font-size: 0.9rem;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
 }
 
 main > h1 {
-  margin-top: 0;
-  margin-bottom: 1.5rem;
+  margin-bottom: var(--space-5);
 }
 
 .projects-grid {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.5rem;
+  gap: var(--space-5);
 }
 
 .project-card {
-  border: 1px solid #ddd;
-  border-radius: 6px;
-  padding: 1.25rem;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-}
-
-.project-card h2,
-.project-card p {
-  margin: 0;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
 }
 
 .project-video {
   width: 100%;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
 }
 
 .project-video iframe {
   width: 100%;
   height: 100%;
   border: 0;
-  display: block;
 }
 
-footer {
-  border-top: 1px solid #ddd;
-  padding: 1rem 1.5rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
+/* 6. Reduced motion — keep color/opacity feedback, remove movement
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --press-scale: 1;
+    --menu-shift: 0;
+  }
 
-footer p {
-  margin: 0;
-}
-
-.footer-links {
-  display: flex;
-  gap: 1rem;
-}
-
-.footer-links a {
-  color: inherit;
-  font-size: 1.25rem;
-  text-decoration: none;
+  .nav__toggle-icon,
+  .nav__toggle-icon::before,
+  .nav__link::after {
+    transition: none;
+  }
 }
