@@ -927,6 +927,20 @@ main:focus {
   line-height: 1.6;
 }
 
+.education-list {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Hairline between entries; ADA University stays first */
+.education + .education {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
 .education {
   color: var(--color-text-muted);
   font-size: var(--text-lead);
