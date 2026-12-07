@@ -43,9 +43,37 @@
         <noscript><p class="game__noscript">Rooftop Run needs JavaScript. Everything it reveals is listed below and on my <a href="about.html">About</a> and <a href="projects.html">Projects</a> pages.</p></noscript>
       </header>
 
-      <div class="runner__stage" data-runner-stage>
-        <canvas class="runner__canvas" aria-hidden="true"></canvas>
+      <div class="runner__hud" data-runner-hud hidden>
+        <div class="runner__controls">
+          <button class="btn btn--quiet runner__pause" type="button" data-runner-pause disabled>Pause</button>
+        </div>
       </div>
+
+      <div class="runner__stage" data-runner-stage tabindex="0" role="application" aria-label="Rooftop Run" aria-describedby="runner-help" hidden>
+        <canvas class="runner__canvas" aria-hidden="true"></canvas>
+
+        <div class="runner__overlay" data-runner-start>
+          <div class="runner__panel">
+            <h3 class="runner__panel-title">Ready when you are</h3>
+            <ul class="runner__keys">
+              <li><span class="runner__key-combo"><kbd>Space</kbd> <kbd>↑</kbd> or tap</span> jump</li>
+              <li><span class="runner__key-combo">Again in the air</span> double jump</li>
+              <li><span class="runner__key-combo"><kbd>P</kbd></span> pause</li>
+            </ul>
+            <button class="btn btn--primary" type="button" data-runner-begin>Start running</button>
+          </div>
+        </div>
+
+        <div class="runner__overlay" data-runner-paused hidden>
+          <div class="runner__panel">
+            <h3 class="runner__panel-title" tabindex="-1">Paused</h3>
+            <p>The rooftops will wait.</p>
+            <button class="btn btn--primary" type="button" data-runner-resume>Resume</button>
+          </div>
+        </div>
+      </div>
+      <p class="visually-hidden" id="runner-help">Jump with Space, the Up arrow, a click or a tap. Press again in the air for a double jump. P pauses the run.</p>
+      <p class="visually-hidden" role="status" data-runner-live></p>
     </section>
 
     <section class="game" id="panel-ctf" data-game aria-labelledby="ctf-title">

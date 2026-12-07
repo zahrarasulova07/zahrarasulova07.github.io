@@ -9,6 +9,11 @@
   if (!root) return;
 
   var stage = root.querySelector('[data-runner-stage]');
+  var hud = root.querySelector('[data-runner-hud]');
+  var pauseButton = root.querySelector('[data-runner-pause]');
+  var startOverlay = root.querySelector('[data-runner-start]');
+  var pausedOverlay = root.querySelector('[data-runner-paused]');
+  var live = root.querySelector('[data-runner-live]');
   var canvas = stage.querySelector('canvas');
   var ctx = canvas.getContext('2d');
   var motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -17,9 +22,16 @@
   var VIEW_H = 360;
   var CONFIG = {
     speed: 230,            // units per second
+    gravity: 2500,         // units per second²
+    jump: 800,             // first jump velocity
+    doubleJump: 720,       // second jump velocity (in the air)
+    coyote: 0.1,           // seconds you can still jump after leaving a roof
+    buffer: 0.12,          // seconds a too-early press is remembered
+    respawnPause: 0.7,     // seconds of stillness after a fall
     heroScreenX: 0.3,      // hero sits at 30% of the view width
-    calmFactor: 0.7        // reduced motion: everything runs at 70% speed
+    calmFactor: 0.7        // reduced motion: same arcs, 70% speed
   };
+  var FOOT = 5;            // half the hero's footprint, in units
   var CHECKPOINTS = [3, 7, 11, 15, 19, 23]; // building indices with a rose window
   var LAST = 27;                            // final rooftop, in front of the tower
   var PARALLAX = { stars: 0.02, tower: 0.12, far: 0.25, mid: 0.5 };
@@ -110,10 +122,20 @@
     return list;
   })();
 
-  function buildingAt(x) {
+  /* The roof under the hero's feet (any part of her footprint counts). */
+  function supportAt(x) {
     for (var i = 0; i < city.length; i++) {
       var b = city[i];
-      if (x >= b.x + b.inset && x <= b.x + b.w - b.inset) return b;
+      if (x + FOOT >= b.x + b.inset && x - FOOT <= b.x + b.w - b.inset) return b;
+    }
+    return null;
+  }
+
+  /* A building whose wall she runs into this frame (feet below its roof). */
+  function wallBetween(fromX, toX, feetY) {
+    for (var i = 0; i < city.length; i++) {
+      var edge = city[i].x + city[i].inset;
+      if (fromX + FOOT <= edge && toX + FOOT > edge && feetY > city[i].roof + 2) return city[i];
     }
     return null;
   }
@@ -129,18 +151,39 @@
     canvas.height = Math.round(rect.height * view.dpr);
     view.unit = rect.height / VIEW_H;
     view.w = rect.width / view.unit;
-    render();
+    if (mode !== 'running') camX = hero.x - view.w * CONFIG.heroScreenX;
+    render(0);
   }
 
   /* State ----------------------------------------------------------------- */
-  var hero = { x: 120, y: city[0].roof, vy: 0, phase: 0, scarf: [] };
+  var mode = 'ready';      // ready | running | paused
+  var hero = {};
   var camX = 0;
   var clock = 0;
+  var lastSafe = null;
+  var falls = 0;
+  var effects = [];
 
-  for (var s = 0; s < 9; s++) hero.scarf.push({ x: -s * 5, y: 0 });
+  function resetHero() {
+    lastSafe = city[0];
+    hero = {
+      x: 140, y: city[0].roof, vy: 0, phase: 0,
+      onGround: true, jumps: 0, coyote: 0, buffer: 0, respawn: 0,
+      scarf: []
+    };
+    for (var i = 0; i < 9; i++) hero.scarf.push({ x: -i * 5, y: 0 });
+    camX = hero.x - view.w * CONFIG.heroScreenX;
+    falls = 0;
+    effects = [];
+  }
 
   function calm() { return motionQuery.matches; }
   function speedFactor() { return calm() ? CONFIG.calmFactor : 1; }
+
+  function announce(message) {
+    live.textContent = '';
+    window.setTimeout(function () { live.textContent = message; }, 60);
+  }
 
   /* Drawing helpers ------------------------------------------------------- */
   function wrap(value, size) {
@@ -357,6 +400,7 @@
     var lift = airborne ? 0 : Math.abs(Math.cos(hero.phase)) * 1.6;
 
     ctx.save();
+    if (hero.respawn > 0) ctx.globalAlpha = calm() ? 0.55 : 0.35 + Math.abs(Math.sin(clock * 18)) * 0.6;
     ctx.translate(x, y - lift);
 
     // scarf ribbon (behind the body), anchored at the neck
@@ -450,8 +494,24 @@
     ctx.restore();
   }
 
+  /* Double-jump flourish: a short rose brush swipe that fades -------------- */
+  function drawEffects(dt) {
+    effects = effects.filter(function (fx) { return (fx.age += dt) < 0.35; });
+    effects.forEach(function (fx) {
+      ctx.save();
+      ctx.globalAlpha = 1 - fx.age / 0.35;
+      ctx.strokeStyle = palette.scarf;
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(fx.x - camX, fx.y, 14 + fx.age * 30, Math.PI * 0.15, Math.PI * 0.85);
+      ctx.stroke();
+      ctx.restore();
+    });
+  }
+
   /* Frame ----------------------------------------------------------------- */
-  function render() {
+  function render(dt) {
     if (!palette.ink) readPalette();
     ctx.setTransform(view.dpr * view.unit, 0, 0, view.dpr * view.unit, 0, 0);
     drawSky();
@@ -459,38 +519,211 @@
     drawLayer(farLayer, PARALLAX.far, 250, palette.far, null);
     drawLayer(midLayer, PARALLAX.mid, 290, palette.mid, palette['window-on']);
     city.forEach(drawBuilding);
+    drawEffects(dt || 0);
     drawHero();
   }
 
-  function update(dt) {
-    var speed = CONFIG.speed * speedFactor();
-    clock += dt;
-    hero.x += speed * dt;
-    hero.phase += speed * dt * 0.085;
-
-    var under = buildingAt(hero.x);
-    if (under) hero.y += (under.roof - hero.y) * Math.min(1, dt * 12);
-    if (hero.x > city[LAST].x + city[LAST].w * 0.45) hero.x = 120;   // preview loop
-
-    updateScarf(dt);
-    var targetCam = hero.x - view.w * CONFIG.heroScreenX;
-    camX += (targetCam - camX) * Math.min(1, dt * 6);
-    if (hero.x === 120) camX = targetCam;
+  /* Physics --------------------------------------------------------------- */
+  function jump(velocity) {
+    var k = speedFactor();
+    hero.vy = -velocity * k;
+    hero.onGround = false;
+    hero.coyote = 0;
+    hero.buffer = 0;
   }
 
+  function requestJump() {
+    if (mode !== 'running' || hero.respawn > 0) return;
+    if (hero.onGround || hero.coyote > 0) {
+      jump(CONFIG.jump);
+      hero.jumps = 1;
+    } else if (hero.jumps < 2) {
+      jump(CONFIG.doubleJump);
+      hero.jumps = 2;
+      if (!calm()) effects.push({ x: hero.x, y: hero.y - 10, age: 0 });
+    } else {
+      hero.buffer = CONFIG.buffer;   // remembered until she lands
+    }
+  }
+
+  function land(building) {
+    hero.y = building.roof;
+    hero.vy = 0;
+    hero.onGround = true;
+    hero.jumps = 0;
+    lastSafe = building;
+    if (hero.buffer > 0) {
+      jump(CONFIG.jump);
+      hero.jumps = 1;
+    }
+  }
+
+  function respawn() {
+    falls += 1;
+    hero.x = lastSafe.x + lastSafe.inset + 30;
+    hero.y = lastSafe.roof;
+    hero.vy = 0;
+    hero.onGround = true;
+    hero.jumps = 0;
+    hero.buffer = 0;
+    hero.respawn = CONFIG.respawnPause;
+    announce('Oops. Back on the last rooftop.');
+  }
+
+  function step(dt) {
+    var k = speedFactor();
+    clock += dt;
+    updateScarf(dt);
+
+    if (mode === 'running') {
+      if (hero.respawn > 0) {
+        hero.respawn -= dt;
+      } else {
+        hero.coyote = Math.max(0, hero.coyote - dt);
+        hero.buffer = Math.max(0, hero.buffer - dt);
+
+        var speed = CONFIG.speed * k;
+        var nextX = hero.x + speed * dt;
+        var wall = wallBetween(hero.x, nextX, hero.y);
+        if (wall) nextX = wall.x + wall.inset - FOOT - 0.01;
+        hero.x = nextX;
+        hero.phase += speed * dt * 0.085;
+
+        var support = supportAt(hero.x);
+        if (hero.onGround) {
+          if (support && Math.abs(support.roof - hero.y) < 1) {
+            hero.y = support.roof;
+          } else {
+            hero.onGround = false;           // ran off the edge
+            hero.coyote = CONFIG.coyote;
+            hero.jumps = 1;                  // one air jump left
+          }
+        }
+
+        if (!hero.onGround) {
+          var previous = hero.y;
+          hero.vy += CONFIG.gravity * k * k * dt;
+          hero.y += hero.vy * dt;
+          if (support && hero.vy >= 0 && previous <= support.roof + 1 && hero.y >= support.roof) land(support);
+        }
+
+        if (hero.y > VIEW_H + 80) respawn();
+      }
+    }
+
+    var targetCam = hero.x - view.w * CONFIG.heroScreenX;
+    camX += (targetCam - camX) * Math.min(1, dt * 6);
+  }
+
+  /* Loop: only runs while something moves -------------------------------- */
+  var rafId = null;
   var last = null;
+
+  function visible() {
+    return !document.hidden && !root.hidden;
+  }
+
   function frame(now) {
+    rafId = null;
     if (last === null) last = now;
     var dt = Math.min((now - last) / 1000, 1 / 30);
     last = now;
-    update(dt);
-    render();
-    window.requestAnimationFrame(frame);
+    step(dt);
+    render(dt);
+    if (visible() && (mode === 'running' || mode === 'ready')) ensureLoop();
+    else last = null;
   }
 
+  function ensureLoop() {
+    if (rafId === null) rafId = window.requestAnimationFrame(frame);
+  }
+
+  /* Modes ----------------------------------------------------------------- */
+  function setMode(next) {
+    mode = next;
+    root.classList.toggle('runner--running', next === 'running');
+    startOverlay.hidden = next !== 'ready';
+    pausedOverlay.hidden = next !== 'paused';
+    pauseButton.disabled = next !== 'running' && next !== 'paused';
+    pauseButton.textContent = next === 'paused' ? 'Resume' : 'Pause';
+    ensureLoop();
+  }
+
+  function begin() {
+    setMode('running');
+    stage.focus({ preventScroll: true });
+    announce('Running. Jump with Space, the Up arrow or a tap.');
+  }
+
+  function pause() {
+    if (mode !== 'running') return;
+    setMode('paused');
+    pausedOverlay.querySelector('[tabindex="-1"]').focus({ preventScroll: true });
+    announce('Paused.');
+  }
+
+  function resume() {
+    if (mode !== 'paused') return;
+    setMode('running');
+    stage.focus({ preventScroll: true });
+  }
+
+  /* Input ----------------------------------------------------------------- */
+  var JUMP_KEYS = [' ', 'Spacebar', 'ArrowUp', 'w', 'W'];
+
+  function typingTarget(el) {
+    return el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
+  }
+
+  document.addEventListener('keydown', function (event) {
+    if (root.hidden || typingTarget(event.target) || event.repeat) return;
+    var onStage = event.target === stage || event.target === document.body;
+
+    if (event.key === 'p' || event.key === 'P') {
+      if (mode === 'running') pause();
+      else if (mode === 'paused') resume();
+      return;
+    }
+    if (JUMP_KEYS.indexOf(event.key) > -1 && onStage) {
+      event.preventDefault();               // no page scroll while playing
+      if (mode === 'ready') begin();
+      else requestJump();
+    }
+  });
+
+  stage.addEventListener('pointerdown', function (event) {
+    if (event.target.closest('.runner__overlay')) return;
+    if (mode === 'running') {
+      event.preventDefault();
+      requestJump();
+    }
+  });
+
+  pauseButton.addEventListener('click', function () {
+    if (mode === 'running') pause();
+    else if (mode === 'paused') resume();
+  });
+  root.querySelector('[data-runner-begin]').addEventListener('click', begin);
+  root.querySelector('[data-runner-resume]').addEventListener('click', resume);
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) pause();
+    else ensureLoop();
+  });
+
+  /* Other game modes on the page tell us when we're hidden */
+  document.addEventListener('game:modechange', function (event) {
+    if (event.detail && event.detail.mode !== 'runner') pause();
+    else { resize(); ensureLoop(); }
+  });
+
+  /* Init ------------------------------------------------------------------ */
+  stage.hidden = false;
+  hud.hidden = false;
   readPalette();
+  resetHero();
   resize();
+  setMode('ready');
   if ('ResizeObserver' in window) new ResizeObserver(resize).observe(stage);
   else window.addEventListener('resize', resize);
-  window.requestAnimationFrame(frame);
 })();
