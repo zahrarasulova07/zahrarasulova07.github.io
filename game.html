@@ -44,8 +44,14 @@
       </header>
 
       <div class="runner__hud" data-runner-hud hidden>
+        <p class="runner__progress">
+          <span class="runner__progress-label">Rooftop secrets</span>
+          <span class="runner__dots" aria-hidden="true" data-runner-dots><span></span><span></span><span></span><span></span><span></span><span></span></span>
+          <span class="runner__count" data-runner-count>0/6</span>
+        </p>
         <div class="runner__controls">
           <button class="btn btn--quiet runner__pause" type="button" data-runner-pause disabled>Pause</button>
+          <a class="runner__skip" href="#runner-all" data-runner-skip>Skip the game — read everything</a>
         </div>
       </div>
 
@@ -71,9 +77,91 @@
             <button class="btn btn--primary" type="button" data-runner-resume>Resume</button>
           </div>
         </div>
+        <div class="runner__overlay" data-runner-card hidden>
+          <div class="runner__panel runner__panel--card" role="dialog" aria-modal="false" aria-labelledby="runner-card-title">
+            <h3 class="runner__panel-title" id="runner-card-title" tabindex="-1" data-card-title></h3>
+            <p class="runner__card-step" data-card-step></p>
+            <div class="runner__card-body" data-card-body></div>
+            <button class="btn btn--primary" type="button" data-card-continue>Continue</button>
+          </div>
+        </div>
       </div>
       <p class="visually-hidden" id="runner-help">Jump with Space, the Up arrow, a click or a tap. Press again in the air for a double jump. P pauses the run.</p>
       <p class="visually-hidden" role="status" data-runner-live></p>
+
+      <section class="runner-all" id="runner-all" tabindex="-1" aria-labelledby="runner-all-title" data-runner-all>
+        <h3 class="runner-all__title" id="runner-all-title">Everything on the rooftops</h3>
+        <ol class="runner-all__list">
+        <li class="card card--quiet runner-entry" data-entry="1">
+          <h4 class="runner-entry__title">Education</h4>
+          <div class="runner-entry__body">
+            <ul class="education-list">
+              <li class="education"><span class="education__school">ADA University</span> —&nbsp;<span class="education__degree">B.Sc. in Computer Engineering</span> <span class="education__years">(2025–2030)</span></li>
+              <li class="education"><span class="education__school">Code Academy</span> —&nbsp;<span class="education__degree">Cybersecurity Training</span> <span class="education__years">(Present)</span></li>
+            </ul>
+          </div>
+        </li>
+        <li class="card card--quiet runner-entry" data-entry="2">
+          <h4 class="runner-entry__title">Achievements</h4>
+          <div class="runner-entry__body">
+            <ol class="timeline">
+              <li class="timeline__item"><span class="timeline__date">2025</span> — Invited to an official meeting by the local Executive Authority and awarded a Certificate of Achievement for high academic performance</li>
+              <li class="timeline__item"><span class="timeline__date">2025</span> — Scored 656 / 700 on the national university entrance exam (DİM)</li>
+              <li class="timeline__item">Graduated from secondary school with distinction</li>
+            </ol>
+          </div>
+        </li>
+        <li class="card card--quiet runner-entry" data-entry="3">
+          <h4 class="runner-entry__title">Tools &amp; Technologies</h4>
+          <div class="runner-entry__body">
+            <ul class="tags">
+                <li class="tag">Wireshark</li>
+                <li class="tag">Nmap</li>
+                <li class="tag">Burp Suite</li>
+                <li class="tag">Linux</li>
+                <li class="tag">Python</li>
+                <li class="tag">SQL / Database Security</li>
+                <li class="tag">HTML</li>
+                <li class="tag">VS Code</li>
+                <li class="tag">Microsoft Office</li>
+            </ul>
+          </div>
+        </li>
+        <li class="card card--quiet runner-entry" data-entry="4">
+          <h4 class="runner-entry__title">Soft Skills</h4>
+          <div class="runner-entry__body">
+            <ul class="tags">
+                <li class="tag">Analytical Thinking</li>
+                <li class="tag">Problem Solving</li>
+                <li class="tag">Incident Documentation</li>
+                <li class="tag">Team Collaboration</li>
+            </ul>
+          </div>
+        </li>
+        <li class="card card--quiet runner-entry" data-entry="5">
+          <h4 class="runner-entry__title">Languages</h4>
+          <div class="runner-entry__body">
+            <ul class="tags">
+                <li class="tag">Azerbaijani</li>
+                <li class="tag">English</li>
+                <li class="tag">Russian</li>
+                <li class="tag">Turkish</li>
+            </ul>
+          </div>
+        </li>
+        <li class="card card--quiet runner-entry" data-entry="6">
+          <h4 class="runner-entry__title">Projects</h4>
+          <div class="runner-entry__body">
+            <ul class="runner-projects">
+              <li>Logic Gates</li>
+              <li>Hour of Code</li>
+              <li>Robotics: EV3 Line-Following Robot</li>
+            </ul>
+            <a class="btn" href="projects.html">Watch the project videos</a>
+          </div>
+        </li>
+        </ol>
+      </section>
     </section>
 
     <section class="game" id="panel-ctf" data-game aria-labelledby="ctf-title">

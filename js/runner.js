@@ -14,6 +14,15 @@
   var startOverlay = root.querySelector('[data-runner-start]');
   var pausedOverlay = root.querySelector('[data-runner-paused]');
   var live = root.querySelector('[data-runner-live]');
+  var dots = Array.prototype.slice.call(root.querySelectorAll('[data-runner-dots] span'));
+  var count = root.querySelector('[data-runner-count]');
+  var cardOverlay = root.querySelector('[data-runner-card]');
+  var cardTitle = root.querySelector('[data-card-title]');
+  var cardStep = root.querySelector('[data-card-step]');
+  var cardBody = root.querySelector('[data-card-body]');
+  var skipLink = root.querySelector('[data-runner-skip]');
+  var allSection = root.querySelector('[data-runner-all]');
+  var entries = Array.prototype.slice.call(root.querySelectorAll('[data-entry]'));
   var canvas = stage.querySelector('canvas');
   var ctx = canvas.getContext('2d');
   var motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -156,7 +165,8 @@
   }
 
   /* State ----------------------------------------------------------------- */
-  var mode = 'ready';      // ready | running | paused
+  var mode = 'ready';      // ready | running | paused | card
+  var collected = 0;
   var hero = {};
   var camX = 0;
   var clock = 0;
@@ -175,6 +185,14 @@
     camX = hero.x - view.w * CONFIG.heroScreenX;
     falls = 0;
     effects = [];
+    collected = 0;
+    city.forEach(function (b) { b.collected = false; });
+    updateProgress();
+  }
+
+  function updateProgress() {
+    dots.forEach(function (dot, i) { dot.classList.toggle('is-collected', i < collected); });
+    count.textContent = collected + '/6';
   }
 
   function calm() { return motionQuery.matches; }
@@ -608,6 +626,11 @@
         }
 
         if (hero.y > VIEW_H + 80) respawn();
+
+        // a glowing window opens once she's landed and taken a few steps
+        if (hero.onGround && lastSafe.checkpoint > -1 && !lastSafe.collected && hero.x >= lastSafe.x + 70) {
+          openCard(lastSafe);
+        }
       }
     }
 
@@ -644,6 +667,7 @@
     root.classList.toggle('runner--running', next === 'running');
     startOverlay.hidden = next !== 'ready';
     pausedOverlay.hidden = next !== 'paused';
+    cardOverlay.hidden = next !== 'card';
     pauseButton.disabled = next !== 'running' && next !== 'paused';
     pauseButton.textContent = next === 'paused' ? 'Resume' : 'Pause';
     ensureLoop();
@@ -668,6 +692,41 @@
     stage.focus({ preventScroll: true });
   }
 
+  /* Checkpoint cards: real HTML, copied from the "read everything" list ---- */
+  function openCard(building) {
+    var index = building.checkpoint;
+    var entry = entries[index];
+    building.collected = true;
+    collected += 1;
+    updateProgress();
+
+    var name = entry.querySelector('.runner-entry__title').textContent;
+    cardTitle.textContent = name;
+    cardStep.textContent = 'Rooftop ' + (index + 1) + ' of 6';
+    cardBody.replaceChildren();
+    Array.prototype.forEach.call(entry.querySelector('.runner-entry__body').children, function (child) {
+      cardBody.appendChild(child.cloneNode(true));
+    });
+
+    setMode('card');
+    cardTitle.focus({ preventScroll: true });
+    announce('Rooftop ' + (index + 1) + ' of 6 found: ' + name + '.');
+  }
+
+  function continueRun() {
+    if (mode !== 'card') return;
+    setMode('running');
+    stage.focus({ preventScroll: true });
+  }
+
+  function showEverything(event) {
+    event.preventDefault();
+    if (mode === 'running') pause();
+    allSection.hidden = false;
+    allSection.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' });
+    allSection.focus({ preventScroll: true });
+  }
+
   /* Input ----------------------------------------------------------------- */
   var JUMP_KEYS = [' ', 'Spacebar', 'ArrowUp', 'w', 'W'];
 
@@ -679,6 +738,10 @@
     if (root.hidden || typingTarget(event.target) || event.repeat) return;
     var onStage = event.target === stage || event.target === document.body;
 
+    if (event.key === 'Escape' && mode === 'card') {
+      continueRun();
+      return;
+    }
     if (event.key === 'p' || event.key === 'P') {
       if (mode === 'running') pause();
       else if (mode === 'paused') resume();
@@ -705,6 +768,8 @@
   });
   root.querySelector('[data-runner-begin]').addEventListener('click', begin);
   root.querySelector('[data-runner-resume]').addEventListener('click', resume);
+  root.querySelector('[data-card-continue]').addEventListener('click', continueRun);
+  skipLink.addEventListener('click', showEverything);
 
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) pause();
@@ -720,6 +785,7 @@
   /* Init ------------------------------------------------------------------ */
   stage.hidden = false;
   hud.hidden = false;
+  allSection.hidden = true;     // without JS the list simply stays visible
   readPalette();
   resetHero();
   resize();
