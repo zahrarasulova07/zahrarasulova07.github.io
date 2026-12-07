@@ -371,12 +371,12 @@ kbd {
 /* Touch controls: only on touch screens, only while running
    ========================================================================== */
 .runner__touch,
-.runner__keys-touch {
+.runner__keys .runner__keys-touch {
   display: none;
 }
 
 @media (pointer: coarse) {
-  .runner__keys-touch {
+  .runner__keys .runner__keys-touch {
     display: flex;
   }
 
