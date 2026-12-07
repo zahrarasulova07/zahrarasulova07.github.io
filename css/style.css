@@ -28,6 +28,8 @@
   --color-on-accent: #241420;
   --color-support: #f4bf95;         /* apricot */
   --color-header-glass: rgb(36 20 32 / 0.82);
+  --color-scrim: rgb(36 20 32 / 0.28);
+  --color-video-bg: #000;          /* matches the player's letterboxing */
 
   /* Typography */
   --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
@@ -70,6 +72,7 @@
   --radius-pill: 999px;
   --radius-blob: 47% 53% 44% 56% / 55% 45% 55% 45%; /* hand-cut portrait */
   --timeline-dot: 0.75rem;
+  --play-size: clamp(3.5rem, 8vw, 4.5rem);
 
   /* Shadows — tinted with the base hue, never neutral grey */
   --shadow-card: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 18px 40px -24px rgb(10 3 8 / 0.8);
@@ -548,6 +551,97 @@ main {
   line-height: 1.3;
 }
 
+/* Video facade: thumbnail + play button, swapped for the embed on demand.
+   Without JS the play control is a plain link to YouTube. ---------------- */
+.video-facade {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-video-bg);
+}
+
+.video-facade__thumb,
+.video-facade iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.video-facade__thumb {
+  object-fit: cover;
+}
+
+.video-facade__play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-on-accent);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Light aubergine scrim keeps the button readable on bright thumbnails */
+.video-facade__play::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-scrim);
+  transition: opacity var(--dur-exit) ease;
+}
+
+.video-facade__icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--play-size);
+  height: var(--play-size);
+  border-radius: 50%;
+  background-color: var(--color-accent);
+  box-shadow: 0 0 0 1px rgb(36 20 32 / 0.35), 0 10px 28px -10px rgb(10 3 8 / 0.9);
+  transition:
+    background-color var(--dur-exit) ease,
+    transform var(--dur-press) var(--ease-out);
+}
+
+.video-facade__icon-svg {
+  width: 45%;
+  height: 45%;
+  margin-left: 6%;               /* optical centre of the triangle */
+  fill: currentColor;
+}
+
+.video-facade__play:focus-visible {
+  outline: none;
+}
+
+.video-facade__play:focus-visible .video-facade__icon {
+  box-shadow: 0 0 0 3px var(--color-bg), 0 0 0 6px var(--color-accent);
+}
+
+.video-facade__play:active .video-facade__icon {
+  transform: scale(var(--press-scale));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .video-facade__play:hover::before {
+    opacity: 0.4;
+    transition-duration: var(--dur-enter);
+  }
+
+  .video-facade__play:hover .video-facade__icon {
+    background-color: var(--color-accent-hover);
+    transition-duration: var(--dur-enter), var(--dur-press);
+  }
+}
+
 /* Footer ----------------------------------------------------------------- */
 .site-footer {
   border-top: 1px solid var(--color-border);
@@ -901,35 +995,69 @@ main {
   }
 }
 
-main > h1 {
-  margin-bottom: var(--space-5);
+/* Projects --------------------------------------------------------------- */
+.projects__title {
+  margin-bottom: var(--space-6);
 }
 
-.projects-grid {
+.projects__list {
   display: grid;
-  gap: var(--space-5);
+  gap: var(--space-6);
 }
 
 .project-card {
+  gap: var(--space-5);
+}
+
+/* Image first on small screens; title stays first for screen readers */
+.project-card .video-facade {
+  order: -1;
+}
+
+.project-card__body {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding: var(--space-5);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
 }
 
-.project-video {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  border-radius: var(--radius-sm);
+.project-card__title {
+  font-size: var(--text-2xl);
 }
 
-.project-video iframe {
-  width: 100%;
-  height: 100%;
-  border: 0;
+.project-card__body p {
+  color: var(--color-text-muted);
+}
+
+/* Wide screens: media and text side by side, alternating sides */
+@media (min-width: 52em) {
+  .project-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-6);
+  }
+
+  .project-card .video-facade {
+    grid-row: 1;
+    grid-column: 1;
+  }
+
+  .project-card__body {
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  .project-card:nth-child(even) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  }
+
+  .project-card:nth-child(even) .video-facade {
+    grid-column: 2;
+  }
+
+  .project-card:nth-child(even) .project-card__body {
+    grid-column: 1;
+  }
 }
 
 /* 6. Reduced motion — keep color/opacity feedback, remove movement

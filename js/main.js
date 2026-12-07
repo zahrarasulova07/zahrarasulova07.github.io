@@ -207,7 +207,47 @@
     Promise.race([fontsReady, timeout]).then(run);
   }
 
+  /* Video facade: show a local thumbnail until the visitor asks for the video,
+     then load the privacy-friendly YouTube embed. Without JS the play control
+     stays a link to the video on YouTube. */
+  var EMBED_ALLOW = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+
+  function playVideo(facade) {
+    var id = facade.getAttribute('data-video-id');
+    var title = facade.getAttribute('data-video-title') || 'YouTube video';
+
+    var iframe = document.createElement('iframe');
+    iframe.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?autoplay=1&rel=0';
+    iframe.title = title;
+    iframe.allow = EMBED_ALLOW;
+    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+    iframe.allowFullscreen = true;
+
+    facade.replaceChildren(iframe);
+    iframe.focus();
+  }
+
+  function initVideoFacades() {
+    document.querySelectorAll('.video-facade[data-video-id]').forEach(function (facade) {
+      var link = facade.querySelector('.video-facade__play');
+      if (!link) return;
+
+      /* Upgrade the fallback link to a real button (Enter and Space both work). */
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = link.className;
+      button.setAttribute('aria-label', link.getAttribute('aria-label'));
+      while (link.firstChild) button.appendChild(link.firstChild);
+      link.replaceWith(button);
+
+      button.addEventListener('click', function () {
+        playVideo(facade);
+      });
+    });
+  }
+
   initHeader();
   initNav();
   initHeroIntro();
+  initVideoFacades();
 })();
