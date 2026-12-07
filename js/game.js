@@ -1,3 +1,53 @@
+/* Game page: mode tabs (Rooftop Run / Capture the Flag).
+   ARIA tabs pattern; the chosen mode is remembered for the visit, and the
+   other games hear about changes through a "game:modechange" event. */
+(function () {
+  'use strict';
+
+  var tablist = document.querySelector('[data-mode-tabs]');
+  if (!tablist) return;
+
+  var STORAGE_KEY = 'zr-game-mode';
+  var tabs = Array.prototype.slice.call(tablist.querySelectorAll('[role="tab"]'));
+  var modes = tabs.map(function (tab) { return tab.getAttribute('data-mode'); });
+
+  function panelFor(tab) {
+    return document.getElementById(tab.getAttribute('aria-controls'));
+  }
+
+  function select(mode, moveFocus) {
+    tabs.forEach(function (tab) {
+      var selected = tab.getAttribute('data-mode') === mode;
+      tab.setAttribute('aria-selected', String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+      panelFor(tab).hidden = !selected;
+      if (selected && moveFocus) tab.focus();
+    });
+    try { window.sessionStorage.setItem(STORAGE_KEY, mode); } catch (error) { /* not remembered */ }
+    document.dispatchEvent(new CustomEvent('game:modechange', { detail: { mode: mode } }));
+  }
+
+  tabs.forEach(function (tab, index) {
+    panelFor(tab).setAttribute('role', 'tabpanel');
+    tab.addEventListener('click', function () { select(modes[index], false); });
+    tab.addEventListener('keydown', function (event) {
+      var next = null;
+      if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
+      if (event.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
+      if (event.key === 'Home') next = 0;
+      if (event.key === 'End') next = tabs.length - 1;
+      if (next === null) return;
+      event.preventDefault();
+      select(modes[next], true);
+    });
+  });
+
+  var saved = null;
+  try { saved = window.sessionStorage.getItem(STORAGE_KEY); } catch (error) { /* default below */ }
+  tablist.hidden = false;
+  select(modes.indexOf(saved) > -1 ? saved : 'runner', false);
+})();
+
 /* Capture the Flag: Zahra — five beginner security puzzles that unlock the
    profile vault. Progress lives in sessionStorage; everything works with
    keyboard and screen readers (results are announced in a live region). */

@@ -23,6 +23,10 @@
   var skipLink = root.querySelector('[data-runner-skip]');
   var allSection = root.querySelector('[data-runner-all]');
   var entries = Array.prototype.slice.call(root.querySelectorAll('[data-entry]'));
+  var skyStroke = root.querySelector('[data-runner-stroke]');
+  var finishOverlay = root.querySelector('[data-runner-finish]');
+  var finishStats = root.querySelector('[data-finish-stats]');
+  var finishList = root.querySelector('[data-finish-list]');
   var canvas = stage.querySelector('canvas');
   var ctx = canvas.getContext('2d');
   var motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -49,7 +53,7 @@
   var palette = {};
   function readPalette() {
     var styles = getComputedStyle(root);
-    ['sky-top', 'sky-bottom', 'haze', 'far', 'mid', 'facade', 'roof', 'window-off',
+    ['sky-top', 'sky-bottom', 'haze', 'tower-line', 'far', 'mid', 'facade', 'roof', 'window-off',
       'window-on', 'glow', 'ink', 'ink-back', 'rim', 'scarf', 'brush', 'star', 'tower'].forEach(function (name) {
       palette[name] = styles.getPropertyValue('--runner-' + name).trim();
     });
@@ -165,8 +169,9 @@
   }
 
   /* State ----------------------------------------------------------------- */
-  var mode = 'ready';      // ready | running | paused | card
+  var mode = 'ready';      // ready | running | paused | card | finishing | finished
   var collected = 0;
+  var runTime = 0;
   var hero = {};
   var camX = 0;
   var clock = 0;
@@ -186,7 +191,9 @@
     falls = 0;
     effects = [];
     collected = 0;
+    runTime = 0;
     city.forEach(function (b) { b.collected = false; });
+    skyStroke.classList.remove('brush-stroke--painted', 'brush-stroke--animate');
     updateProgress();
   }
 
@@ -265,7 +272,7 @@
     ctx.fillRect(-1, -244, 2, 20);   // antenna
 
     // lattice hints
-    ctx.strokeStyle = palette.far;
+    ctx.strokeStyle = palette['tower-line'];
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(-26, -70); ctx.lineTo(13, -124);
@@ -414,7 +421,7 @@
     var x = hero.x - camX;
     var y = hero.y;
     var airborne = Math.abs(hero.vy) > 1;
-    var swing = airborne ? 0.5 : Math.sin(hero.phase);
+    var swing = airborne ? 0.5 : mode === 'running' ? Math.sin(hero.phase) : 0;
     var lift = airborne ? 0 : Math.abs(Math.cos(hero.phase)) * 1.6;
 
     ctx.save();
@@ -495,8 +502,9 @@
     }
 
     // front arm holding the paintbrush
-    var handX = 9 + swing * 6;
-    var handY = -22 - Math.abs(swing) * 2;
+    var cheering = mode === 'finishing' || mode === 'finished';
+    var handX = cheering ? 8 : 9 + swing * 6;
+    var handY = cheering ? -46 : -22 - Math.abs(swing) * 2;
     limb(1, -31, 5 + swing * 4, -25, handX, handY, 3.8, palette.ink);
     ctx.strokeStyle = palette.brush;
     ctx.lineWidth = 1.8;
@@ -594,6 +602,7 @@
     updateScarf(dt);
 
     if (mode === 'running') {
+      runTime += dt;
       if (hero.respawn > 0) {
         hero.respawn -= dt;
       } else {
@@ -631,6 +640,10 @@
         if (hero.onGround && lastSafe.checkpoint > -1 && !lastSafe.collected && hero.x >= lastSafe.x + 70) {
           openCard(lastSafe);
         }
+
+        // the last rooftop, in front of the tower
+        var end = city[LAST];
+        if (hero.onGround && lastSafe === end && hero.x >= end.x + end.w * 0.45) finish();
       }
     }
 
@@ -653,7 +666,7 @@
     last = now;
     step(dt);
     render(dt);
-    if (visible() && (mode === 'running' || mode === 'ready')) ensureLoop();
+    if (visible() && (mode === 'running' || mode === 'ready' || mode === 'finishing')) ensureLoop();
     else last = null;
   }
 
@@ -668,6 +681,7 @@
     startOverlay.hidden = next !== 'ready';
     pausedOverlay.hidden = next !== 'paused';
     cardOverlay.hidden = next !== 'card';
+    finishOverlay.hidden = next !== 'finished';
     pauseButton.disabled = next !== 'running' && next !== 'paused';
     pauseButton.textContent = next === 'paused' ? 'Resume' : 'Pause';
     ensureLoop();
@@ -727,6 +741,45 @@
     allSection.focus({ preventScroll: true });
   }
 
+  /* Finish: the brushstroke paints across the sky, then the summary ------- */
+  function formatTime(seconds) {
+    var total = Math.round(seconds);
+    var m = Math.floor(total / 60);
+    var sec = total % 60;
+    return m + ':' + (sec < 10 ? '0' : '') + sec;
+  }
+
+  function finish() {
+    setMode('finishing');
+    hero.vy = 0;
+    skyStroke.classList.remove('brush-stroke--animate');
+    void skyStroke.getBoundingClientRect();
+    skyStroke.classList.add('brush-stroke--painted', 'brush-stroke--animate');
+    announce('You made it to the tower.');
+    window.setTimeout(showSummary, calm() ? 500 : 1100);
+  }
+
+  function showSummary() {
+    var fallsText = falls === 0 ? 'without a single fall' : falls === 1 ? 'with one fall along the way' : 'with ' + falls + ' falls along the way';
+    finishStats.textContent = 'All six rooftop secrets collected in ' + formatTime(runTime) + ', ' + fallsText + '.';
+    finishList.replaceChildren();
+    entries.forEach(function (entry) {
+      var item = document.createElement('li');
+      item.className = 'tag';
+      item.textContent = entry.querySelector('.runner-entry__title').textContent;
+      finishList.appendChild(item);
+    });
+    setMode('finished');
+    finishOverlay.querySelector('[tabindex="-1"]').focus({ preventScroll: true });
+  }
+
+  function playAgain() {
+    resetHero();
+    setMode('running');
+    stage.focus({ preventScroll: true });
+    announce('New run. Six rooftops are glowing again.');
+  }
+
   /* Input ----------------------------------------------------------------- */
   var JUMP_KEYS = [' ', 'Spacebar', 'ArrowUp', 'w', 'W'];
 
@@ -770,6 +823,8 @@
   root.querySelector('[data-runner-resume]').addEventListener('click', resume);
   root.querySelector('[data-card-continue]').addEventListener('click', continueRun);
   skipLink.addEventListener('click', showEverything);
+  root.querySelector('[data-runner-read]').addEventListener('click', showEverything);
+  root.querySelector('[data-runner-again]').addEventListener('click', playAgain);
 
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) pause();

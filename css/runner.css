@@ -22,7 +22,8 @@
   --runner-scarf: var(--color-accent);
   --runner-brush: var(--color-support);
   --runner-star: rgb(248 238 242 / 0.7);
-  --runner-tower: #120a11;
+  --runner-tower: #2c1828;
+  --runner-tower-line: #3f2539;
   --runner-scrim: rgb(22 12 20 / 0.72);
 
   display: grid;
@@ -92,6 +93,15 @@
 
 .runner__pause {
   min-height: var(--touch-target);
+  padding-inline: var(--space-3);
+}
+
+@media (max-width: 39.99em) {
+  .runner__controls {
+    flex: 1 1 100%;
+    justify-content: space-between;
+    margin-left: 0;
+  }
 }
 
 .runner__pause:disabled {
@@ -315,4 +325,41 @@ kbd {
   .runner-all__list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+/* Finish: brushstroke across the sky, summary card at the bottom
+   ========================================================================== */
+.runner__sky-stroke {
+  position: absolute;
+  top: 11%;
+  left: 8%;
+  z-index: 1;
+  width: 84%;
+  height: clamp(1rem, 3vw, 1.75rem);
+  pointer-events: none;
+}
+
+.runner__overlay--finish {
+  align-items: end;
+  background: linear-gradient(to bottom, transparent 20%, var(--runner-scrim) 60%);
+}
+
+.runner__overlay--finish .runner__panel {
+  width: min(100%, 34rem);
+}
+
+/* Wide stages: card to the left so the tower stays in view */
+@media (min-width: 48em) {
+  .runner__overlay--finish {
+    justify-items: start;
+    background: linear-gradient(to right, var(--runner-scrim) 35%, transparent 75%);
+  }
+
+  .runner__overlay--finish .runner__panel {
+    width: min(55%, 30rem);
+  }
+}
+
+.runner__overlay--finish .actions {
+  margin-top: 0;
 }

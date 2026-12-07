@@ -16,6 +16,50 @@
   font-size: var(--text-3xl);
 }
 
+/* Mode switch: two tabs, styled as a segmented control */
+.mode-tabs {
+  display: inline-flex;
+  justify-self: start;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
+}
+
+.mode-tab {
+  min-height: var(--touch-target);
+  padding: 0 var(--space-5);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-muted);
+  font: 500 var(--text-sm) / 1 var(--font-body);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color var(--dur-exit) ease,
+    background-color var(--dur-exit) ease,
+    transform var(--dur-press) var(--ease-out);
+}
+
+.mode-tab[aria-selected="true"] {
+  border-color: var(--color-border-strong);
+  background-color: var(--color-surface-raised);
+  color: var(--color-text);
+}
+
+.mode-tab:active {
+  transform: scale(var(--press-scale));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mode-tab:hover {
+    color: var(--color-text);
+    transition-duration: var(--dur-enter), var(--dur-enter), var(--dur-press);
+  }
+}
+
 .game {
   display: grid;
   align-content: start;
@@ -28,7 +72,7 @@
 }
 
 .game__intro h2 {
-  font-size: var(--text-3xl);
+  font-size: var(--text-2xl);
 }
 
 .game__lead {

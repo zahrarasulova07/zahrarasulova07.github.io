@@ -35,6 +35,10 @@
 
   <main id="main" tabindex="-1" class="game-page">
     <h1 class="game-page__title">Pick a game</h1>
+    <div class="mode-tabs" role="tablist" aria-label="Choose a game" data-mode-tabs hidden>
+      <button class="mode-tab" type="button" role="tab" id="tab-runner" aria-controls="panel-runner" aria-selected="true" data-mode="runner">Rooftop Run</button>
+      <button class="mode-tab" type="button" role="tab" id="tab-ctf" aria-controls="panel-ctf" aria-selected="false" tabindex="-1" data-mode="ctf">Capture the Flag</button>
+    </div>
 
     <section class="runner" id="panel-runner" data-runner aria-labelledby="runner-title">
       <header class="runner__intro">
@@ -55,8 +59,12 @@
         </div>
       </div>
 
-      <div class="runner__stage" data-runner-stage tabindex="0" role="application" aria-label="Rooftop Run" aria-describedby="runner-help" hidden>
+      <div class="runner__stage" data-runner-stage tabindex="0" role="group" aria-label="Rooftop Run game area" aria-describedby="runner-help" hidden>
         <canvas class="runner__canvas" aria-hidden="true"></canvas>
+        <svg class="runner__sky-stroke brush-stroke" viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true" focusable="false" data-runner-stroke>
+          <path class="brush-stroke__body" d="M6 24C90 14 210 10 330 12C430 14 520 12 594 8C597 10 597 14 592 16C500 22 410 22 320 24C210 26 110 32 10 33C3 32 2 26 6 24Z"/>
+          <path class="brush-stroke__bristle" d="M40 30C160 26 300 22 470 20"/>
+        </svg>
 
         <div class="runner__overlay" data-runner-start>
           <div class="runner__panel">
@@ -83,6 +91,17 @@
             <p class="runner__card-step" data-card-step></p>
             <div class="runner__card-body" data-card-body></div>
             <button class="btn btn--primary" type="button" data-card-continue>Continue</button>
+          </div>
+        </div>
+        <div class="runner__overlay runner__overlay--finish" data-runner-finish hidden>
+          <div class="runner__panel">
+            <h3 class="runner__panel-title" id="runner-finish-title" tabindex="-1">Made it to the tower</h3>
+            <p data-finish-stats></p>
+            <ul class="tags" data-finish-list></ul>
+            <div class="actions">
+              <button class="btn btn--primary" type="button" data-runner-again>Play again</button>
+              <a class="btn" href="#runner-all" data-runner-read>Read everything</a>
+            </div>
           </div>
         </div>
       </div>
