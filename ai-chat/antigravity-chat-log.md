@@ -169,3 +169,42 @@ Committed and pushed to `origin/main` with message `"Add Home and About page con
 **Files changed:** index.html, about.html, css/style.css, ai-chat/antigravity-chat-log.md
 
 ---
+
+## [2026-12-07 12:26] Request #4
+**User:**
+Next step: fill the Projects page (projects.html). Keep the existing
+navbar/footer and structure. Use the text EXACTLY as written — do not rewrite
+or expand. Minimal CSS (cards in a column/grid, readable); design comes later.
+
+Each project = a card with: title, description, and an embedded YouTube video
+(responsive 16:9 iframe, loading="lazy", with a proper title attribute).
+Put the video embed logic/styles in a reusable way (same class for all cards).
+
+PROJECT 1 — Logic Gates
+"In this project we learned about logic gates and how to create NOT, OR, AND,
+and XOR gates. Being part of a team was an interesting experience."
+Video: https://www.youtube.com/embed/vPpGhnXk4eI
+
+PROJECT 2 — Hour of Code
+"We visited a school in Oghuz and explained Bug AI on the MakeCode platform
+to the students. Seeing the curiosity on their faces was incredible."
+Video: https://www.youtube.com/embed/6Vly9uUJobk
+
+PROJECT 3 — Robotics: EV3 Line-Following Robot
+"We wrote code for EV3 robots to make them follow a line."
+Video: https://www.youtube.com/embed/84H4k75aR8c
+
+Then commit and push as usual (e.g. "Add Projects page with videos").
+
+**Antigravity:**
+I have added your three projects and embedded YouTube videos to the Projects page while keeping the existing navbar, footer, and structure.
+
+### Changes Made
+- [projects.html](file:///Users/zahrarasulova/Documents/zahrarasulova07.github.io/projects.html) — Added three `.project-card` articles (**Logic Gates**, **Hour of Code**, and **Robotics: EV3 Line-Following Robot**) with their exact descriptions and responsive 16:9 YouTube `<iframe>` embeds (`loading="lazy"` and `title` attributes) inside a shared `.project-video` wrapper.
+- [css/style.css](file:///Users/zahrarasulova/Documents/zahrarasulova07.github.io/css/style.css) — Added minimal reusable styles for `.projects-grid`, `.project-card`, and `.project-video` (`aspect-ratio: 16 / 9`).
+
+Committed and pushed to `origin/main` with message `"Add Projects page with videos"`.
+
+**Files changed:** projects.html, css/style.css, ai-chat/antigravity-chat-log.md
+
+---
