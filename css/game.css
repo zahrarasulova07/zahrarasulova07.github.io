@@ -6,6 +6,16 @@
 
 /* Layout
    ========================================================================== */
+.game-page {
+  display: grid;
+  align-content: start;
+  gap: var(--space-6);
+}
+
+.game-page__title {
+  font-size: var(--text-3xl);
+}
+
 .game {
   display: grid;
   align-content: start;
@@ -17,7 +27,7 @@
   gap: var(--space-4);
 }
 
-.game__intro h1 {
+.game__intro h2 {
   font-size: var(--text-3xl);
 }
 
@@ -596,7 +606,7 @@
   background-color: var(--color-surface);
 }
 
-.summary__section h3 {
+.summary__section h4 {
   font-size: var(--text-lg);
 }
 

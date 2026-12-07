@@ -254,7 +254,7 @@
     vaultItems.forEach(function (item, index) {
       var block = document.createElement('div');
       block.className = 'summary__section';
-      var heading = document.createElement('h3');
+      var heading = document.createElement('h4');
       heading.textContent = CHALLENGES[index].name;
       block.appendChild(heading);
       var content = item.querySelector('[data-content]').cloneNode(true);

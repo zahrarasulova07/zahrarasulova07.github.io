@@ -1,0 +1,61 @@
+/* ==========================================================================
+   Rooftop Run — the side-scrolling game on game.html.
+   Builds on style.css tokens/components. Scene colours are declared here as
+   tokens and read by js/runner.js, so the canvas and the CSS share one palette.
+   ========================================================================== */
+
+.runner {
+  /* Scene palette — all derived from the Ink & Cipher base */
+  --runner-sky-top: #160c14;
+  --runner-sky-bottom: var(--color-surface-raised);
+  --runner-haze: rgb(242 131 171 / 0.14);
+  --runner-far: #2b1928;
+  --runner-mid: #24141f;
+  --runner-facade: #1c1019;
+  --runner-roof: #3a2234;
+  --runner-window-off: #2a1824;
+  --runner-window-on: var(--color-support);
+  --runner-glow: var(--color-accent);
+  --runner-ink: #0f070d;
+  --runner-ink-back: #3b2236;       /* far-side limbs, so the silhouette reads */
+  --runner-rim: rgb(242 131 171 / 0.55);
+  --runner-scarf: var(--color-accent);
+  --runner-brush: var(--color-support);
+  --runner-star: rgb(248 238 242 / 0.7);
+  --runner-tower: #120a11;
+
+  display: grid;
+  gap: var(--space-4);
+}
+
+.runner__intro {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.runner__intro h2 {
+  font-size: var(--text-2xl);
+}
+
+.runner__lead {
+  color: var(--color-text-muted);
+}
+
+/* Stage: canvas + HTML overlays share one box */
+.runner__stage {
+  position: relative;
+  height: clamp(20rem, 58vh, 30rem);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--runner-sky-top);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.runner__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
