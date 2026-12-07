@@ -1,0 +1,627 @@
+/* ==========================================================================
+   Capture the Flag: Zahra — game page only.
+   Builds on the tokens and components in style.css (card, btn, tags,
+   timeline, education, brush-stroke). No new colours: everything is a token.
+   ========================================================================== */
+
+/* Layout
+   ========================================================================== */
+.game {
+  display: grid;
+  align-content: start;
+  gap: var(--space-5);
+}
+
+.game__intro {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.game__intro h1 {
+  font-size: var(--text-3xl);
+}
+
+.game__lead {
+  color: var(--color-text-muted);
+  font-size: var(--text-lead);
+}
+
+.game__layout {
+  display: grid;
+  align-items: start;
+  gap: var(--space-5);
+}
+
+.game__play {
+  display: grid;
+  min-width: 0;
+}
+
+/* Let wide content (the packet table) scroll instead of widening the column */
+.game__play > * {
+  min-width: 0;
+}
+
+@media (min-width: 60em) {
+  .game__layout {
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+
+  .vault {
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-4));
+  }
+}
+
+/* When every section is open the summary takes the full width */
+.game--complete .game__layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.game--complete .vault {
+  display: none;
+}
+
+/* HUD: progress + score
+   ========================================================================== */
+.hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
+  padding-block: var(--space-3);
+  border-block: 1px solid var(--color-border);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.hud__progress {
+  display: flex;
+  flex: 1 1 18rem;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.hud__label {
+  color: var(--color-text-muted);
+}
+
+.hud__value {
+  color: var(--color-support);
+  font-size: var(--text-sm);
+}
+
+.hud__max {
+  color: var(--color-text-muted);
+}
+
+.hud__score {
+  margin: 0;
+}
+
+.progress {
+  flex: 1;
+  min-width: 6rem;
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-raised);
+}
+
+.progress__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background-color: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--dur-progress) var(--ease-out);
+}
+
+.progress[data-progress="1"] .progress__fill { transform: scaleX(0.2); }
+.progress[data-progress="2"] .progress__fill { transform: scaleX(0.4); }
+.progress[data-progress="3"] .progress__fill { transform: scaleX(0.6); }
+.progress[data-progress="4"] .progress__fill { transform: scaleX(0.8); }
+.progress[data-progress="5"] .progress__fill { transform: scaleX(1); }
+
+/* Challenges
+   ========================================================================== */
+.challenge {
+  gap: var(--space-5);
+}
+
+.challenge__title,
+.result__title,
+.summary__title {
+  font-size: var(--text-2xl);
+}
+
+.challenge__title:focus,
+.result__title:focus,
+.summary__title:focus {
+  outline: none;
+}
+
+.challenge__num {
+  display: block;
+  margin-bottom: var(--space-2);
+  color: var(--color-support);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.challenge__code {
+  margin: 0;
+  padding: var(--space-4) var(--space-5);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-bg);
+  color: var(--color-support);
+  font-family: var(--font-mono);
+  font-size: var(--text-xl);
+  letter-spacing: 0.12em;
+  overflow-wrap: anywhere;
+}
+
+.challenge__code code {
+  font: inherit;
+}
+
+.challenge__form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.challenge__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* Hint: apricot tint with a full outline */
+.challenge__hint {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-support-line);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-support-wash);
+}
+
+.challenge__hint-label {
+  margin-right: var(--space-2);
+  color: var(--color-support);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+/* Form fields
+   ========================================================================== */
+.field {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.field__label {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.field__input {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font: 400 var(--text-base) / 1.2 var(--font-mono);
+  transition: border-color var(--dur-exit) ease;
+}
+
+.field__input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 0.75;
+}
+
+.field__input:focus-visible {
+  border-color: var(--color-accent);
+}
+
+.field__input[aria-invalid="true"] {
+  border-color: var(--color-support);
+}
+
+/* Native select with a drawn chevron */
+.select {
+  position: relative;
+  display: block;
+}
+
+.select::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: var(--space-4);
+  width: 0.5rem;
+  height: 0.5rem;
+  border-right: 2px solid var(--color-accent);
+  border-bottom: 2px solid var(--color-accent);
+  pointer-events: none;
+  transform: translateY(-70%) rotate(45deg);
+}
+
+.select__control {
+  padding-right: var(--space-7);
+  font-family: var(--font-body);
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+/* Challenge 3: job ↔ tool rows */
+.match {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.match__row {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.match__job {
+  font-weight: 500;
+}
+
+@media (min-width: 40em) {
+  .match__row {
+    grid-template-columns: minmax(0, 1fr) 12rem;
+    align-items: center;
+    gap: var(--space-4);
+  }
+}
+
+/* Challenge 4: password choices */
+.choices {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 3rem;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-bg);
+  cursor: pointer;
+  transition: border-color var(--dur-exit) ease;
+}
+
+.choice:has(.choice__input:checked) {
+  border-color: var(--color-accent);
+}
+
+.choice__input {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  border: 2px solid var(--color-border-strong);
+  border-radius: 50%;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+.choice__input::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background-color: var(--color-accent);
+  transform: scale(0);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+
+.choice__input:checked {
+  border-color: var(--color-accent);
+}
+
+.choice__input:checked::before {
+  transform: scale(1);
+}
+
+.choice__text {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .choice:hover {
+    border-color: var(--color-border-strong);
+    transition-duration: var(--dur-enter);
+  }
+}
+
+/* Challenge 2: packet capture */
+.packet-log {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-bg);
+}
+
+.packet-log__table {
+  width: 100%;
+  min-width: 40rem;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.packet-log__table th,
+.packet-log__table td {
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.packet-log__table th {
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-support);
+  font-weight: 500;
+}
+
+.packet-log__table tbody tr:nth-child(even) {
+  background-color: var(--color-surface);
+}
+
+/* Challenge 5: captured flags */
+.flag-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: var(--space-5);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.flag-list li::marker {
+  color: var(--color-text-muted);
+}
+
+.flag-list code {
+  color: var(--color-support);
+  font: inherit;
+}
+
+/* Result: the unlock moment
+   ========================================================================== */
+.result {
+  gap: var(--space-4);
+}
+
+.result__stroke,
+.summary__stroke {
+  max-width: 18rem;
+  height: 0.9rem;
+  margin-top: calc(var(--space-2) * -1);
+}
+
+.result__message {
+  font-size: var(--text-lead);
+}
+
+.result__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.result__meta div {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.result__meta dt {
+  color: var(--color-text-muted);
+}
+
+.result__meta dd {
+  margin: 0;
+  color: var(--color-support);
+  font-variant-numeric: tabular-nums;
+}
+
+.result__meta code {
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+
+.result .btn {
+  justify-self: start;
+}
+
+/* Vault: the profile sections being unlocked
+   ========================================================================== */
+.vault {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.vault__title {
+  font-size: var(--text-xl);
+}
+
+.vault__list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vault__item {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  transition: border-color var(--dur-enter) ease, background-color var(--dur-enter) ease;
+}
+
+.vault__name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-lg);
+}
+
+.vault__icon {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+
+.vault__shackle {
+  transform-origin: 16px 11px;
+}
+
+.vault__lock {
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.vault__redacted {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.vault__redacted span {
+  display: block;
+  height: 0.5rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-raised);
+}
+
+.vault__redacted span:nth-child(1) { width: 85%; }
+.vault__redacted span:nth-child(2) { width: 60%; }
+.vault__redacted span:nth-child(3) { width: 72%; }
+
+.vault__content .education {
+  font-size: var(--text-base);
+}
+
+.vault__content .education__school {
+  font-size: var(--text-lg);
+}
+
+.vault__content .timeline {
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.vault__item--open {
+  border-style: solid;
+  border-color: var(--color-border-strong);
+  background-color: var(--color-surface);
+}
+
+.vault__item--open .vault__name {
+  color: var(--color-text);
+}
+
+.vault__item--open .vault__icon {
+  color: var(--color-accent);
+}
+
+/* Open padlock: the shackle swings up */
+.vault__item--open .vault__shackle {
+  transform: translateY(-2px) rotate(25deg);
+}
+
+.vault__item--revealing .vault__content {
+  animation: fade-in var(--dur-reveal) var(--ease-out) both;
+}
+
+/* Summary
+   ========================================================================== */
+.summary {
+  gap: var(--space-5);
+}
+
+.summary__score {
+  font-size: var(--text-lead);
+  font-variant-numeric: tabular-nums;
+}
+
+.summary__sections {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.summary__section {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+}
+
+.summary__section h3 {
+  font-size: var(--text-lg);
+}
+
+@media (min-width: 48em) {
+  .summary__sections {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .summary__section:nth-child(-n + 3) {
+    grid-column: span 2;
+  }
+}
+
+.game__noscript {
+  padding: var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+}
+
+/* Reduced motion: state changes stay visible, movement goes
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .progress__fill,
+  .choice__input::before {
+    transition: none;
+  }
+
+  .vault__item--open .vault__shackle {
+    transform: none;
+  }
+}

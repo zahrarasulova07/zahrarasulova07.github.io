@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="The game page of Zahra Rasulova's portfolio.">
+  <meta name="description" content="Capture the Flag: Zahra — five beginner security puzzles that unlock Zahra Rasulova's profile.">
   <meta name="theme-color" content="#241420">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -12,6 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,400..700,0..100&amp;family=Instrument+Sans:wght@400..700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/game.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -31,8 +32,243 @@
     </nav>
   </header>
 
-  <main id="main" tabindex="-1">
-    <!-- Game content goes here -->
+  <main id="main" tabindex="-1" class="game" data-game>
+    <header class="game__intro">
+      <h1>Capture the Flag: Zahra</h1>
+      <p class="game__lead">Five small security puzzles guard my profile. Crack one, open one section. A wrong answer earns a hint, and you can skip anything — nobody gets locked out.</p>
+      <noscript><p class="game__noscript">This game runs on JavaScript. Everything it unlocks is also on my <a href="about.html">About page</a>.</p></noscript>
+    </header>
+
+    <div class="hud" data-hud hidden>
+      <div class="hud__progress">
+        <span class="hud__label" id="progress-label">Profile unlocked</span>
+        <div class="progress" role="progressbar" aria-labelledby="progress-label" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" aria-valuetext="0 of 5 sections" data-progress="0"><span class="progress__fill"></span></div>
+        <span class="hud__value" data-progress-text>0/5</span>
+      </div>
+      <p class="hud__score"><span class="hud__label">Score</span> <span class="hud__value" data-score>0</span><span class="hud__max">/500</span></p>
+    </div>
+
+    <div class="game__layout">
+      <div class="game__play">
+        <section class="card card--feature challenge" data-challenge="caesar" aria-labelledby="c1-title" hidden>
+          <h2 class="challenge__title" id="c1-title" tabindex="-1"><span class="challenge__num" aria-hidden="true">1/5</span><span class="visually-hidden">Challenge 1 of 5: </span>Caesar’s postcard</h2>
+          <p>Someone shifted every letter three places forward in the alphabet, so A became D. Shift them back to read where I study.</p>
+          <p class="challenge__code"><code>DGD XQLYHUVLWB</code></p>
+          <form class="challenge__form" novalidate>
+            <div class="field">
+              <label class="field__label" for="c1-answer">Decoded message</label>
+              <input class="field__input" id="c1-answer" name="answer" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false">
+            </div>
+            <p class="challenge__hint" id="c1-hint" data-hint hidden><span class="challenge__hint-label">Hint</span> Count backwards: D→A, G→D. The first word has only three letters.</p>
+            <div class="challenge__actions">
+              <button class="btn btn--primary" type="submit">Check answer</button>
+              <button class="btn btn--quiet" type="button" data-skip>Skip this one</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card card--feature challenge" data-challenge="packets" aria-labelledby="c2-title" hidden>
+          <h2 class="challenge__title" id="c2-title" tabindex="-1"><span class="challenge__num" aria-hidden="true">2/5</span><span class="visually-hidden">Challenge 2 of 5: </span>Leaky login</h2>
+          <p>This capture caught a login sent without encryption. One packet carries a flag in plain text. Find it and paste it below.</p>
+          <div class="packet-log" role="region" aria-label="Packet capture (scrolls sideways)" tabindex="0">
+            <table class="packet-log__table">
+              <caption class="visually-hidden">Captured packets</caption>
+              <thead>
+                <tr><th scope="col">No.</th><th scope="col">Time</th><th scope="col">Source</th><th scope="col">Destination</th><th scope="col">Protocol</th><th scope="col">Info</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>1</td><td>0.000</td><td>10.0.0.7</td><td>198.51.100.20</td><td>DNS</td><td>Standard query A shop.example</td></tr>
+                <tr><td>2</td><td>0.031</td><td>198.51.100.20</td><td>10.0.0.7</td><td>DNS</td><td>Standard query response A 203.0.113.8</td></tr>
+                <tr><td>3</td><td>0.044</td><td>10.0.0.7</td><td>203.0.113.8</td><td>TCP</td><td>51544 → 80 [SYN]</td></tr>
+                <tr><td>4</td><td>0.090</td><td>203.0.113.8</td><td>10.0.0.7</td><td>TCP</td><td>80 → 51544 [SYN, ACK]</td></tr>
+                <tr><td>5</td><td>0.091</td><td>10.0.0.7</td><td>203.0.113.8</td><td>TCP</td><td>51544 → 80 [ACK]</td></tr>
+                <tr><td>6</td><td>0.102</td><td>10.0.0.7</td><td>203.0.113.8</td><td>HTTP</td><td>GET /login HTTP/1.1</td></tr>
+                <tr><td>7</td><td>0.164</td><td>203.0.113.8</td><td>10.0.0.7</td><td>HTTP</td><td>HTTP/1.1 200 OK (text/html)</td></tr>
+                <tr><td>8</td><td>2.517</td><td>10.0.0.7</td><td>203.0.113.8</td><td>HTTP</td><td>POST /login HTTP/1.1 user=guest&amp;note=flag{OPEN_WIRE}</td></tr>
+                <tr><td>9</td><td>2.580</td><td>203.0.113.8</td><td>10.0.0.7</td><td>HTTP</td><td>HTTP/1.1 302 Found</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <form class="challenge__form" novalidate>
+            <div class="field">
+              <label class="field__label" for="c2-answer">Flag</label>
+              <input class="field__input" id="c2-answer" name="answer" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="flag{…}">
+            </div>
+            <p class="challenge__hint" id="c2-hint" data-hint hidden><span class="challenge__hint-label">Hint</span> Logins travel in POST requests. Read the Info column of that packet to the very end.</p>
+            <div class="challenge__actions">
+              <button class="btn btn--primary" type="submit">Check answer</button>
+              <button class="btn btn--quiet" type="button" data-skip>Skip this one</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card card--feature challenge" data-challenge="tools" aria-labelledby="c3-title" hidden>
+          <h2 class="challenge__title" id="c3-title" tabindex="-1"><span class="challenge__num" aria-hidden="true">3/5</span><span class="visually-hidden">Challenge 3 of 5: </span>Right tool, right job</h2>
+          <p>Three jobs, three tools from my kit. Match each job to the tool built for it.</p>
+          <form class="challenge__form" novalidate>
+            <fieldset class="match">
+              <legend class="visually-hidden">Match each job to a tool</legend>
+              <div class="match__row">
+                <label class="match__job" for="c3-capture">Record and inspect every packet on the network</label>
+                <span class="select"><select class="field__input select__control" id="c3-capture" name="capture"><option value="">Choose a tool</option><option>Wireshark</option><option>Nmap</option><option>Burp Suite</option></select></span>
+              </div>
+              <div class="match__row">
+                <label class="match__job" for="c3-ports">Find which ports are open on a server</label>
+                <span class="select"><select class="field__input select__control" id="c3-ports" name="ports"><option value="">Choose a tool</option><option>Wireshark</option><option>Nmap</option><option>Burp Suite</option></select></span>
+              </div>
+              <div class="match__row">
+                <label class="match__job" for="c3-proxy">Intercept and edit requests between a browser and a website</label>
+                <span class="select"><select class="field__input select__control" id="c3-proxy" name="proxy"><option value="">Choose a tool</option><option>Wireshark</option><option>Nmap</option><option>Burp Suite</option></select></span>
+              </div>
+            </fieldset>
+            <p class="challenge__hint" id="c3-hint" data-hint hidden><span class="challenge__hint-label">Hint</span> Nmap maps the network, Wireshark listens to it, and Burp Suite sits in the middle of web traffic.</p>
+            <div class="challenge__actions">
+              <button class="btn btn--primary" type="submit">Check answer</button>
+              <button class="btn btn--quiet" type="button" data-skip>Skip this one</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card card--feature challenge" data-challenge="password" aria-labelledby="c4-title" hidden>
+          <h2 class="challenge__title" id="c4-title" tabindex="-1"><span class="challenge__num" aria-hidden="true">4/5</span><span class="visually-hidden">Challenge 4 of 5: </span>Weakest link</h2>
+          <p>One of these passwords would fall in seconds. Which one?</p>
+          <form class="challenge__form" novalidate>
+            <fieldset class="choices">
+              <legend class="visually-hidden">Pick the weakest password</legend>
+              <label class="choice"><input class="choice__input" type="radio" name="password" value="a"><code class="choice__text">Violet-Harbor-Lantern-84</code></label>
+              <label class="choice"><input class="choice__input" type="radio" name="password" value="b"><code class="choice__text">password123</code></label>
+              <label class="choice"><input class="choice__input" type="radio" name="password" value="c"><code class="choice__text">q#8Lm!2vTz@9</code></label>
+              <label class="choice"><input class="choice__input" type="radio" name="password" value="d"><code class="choice__text">tea-river-cloud-maple-17</code></label>
+            </fieldset>
+            <p class="challenge__hint" id="c4-hint" data-hint hidden><span class="challenge__hint-label">Hint</span> Attackers start with lists of the most common passwords. Which one is on every list?</p>
+            <div class="challenge__actions">
+              <button class="btn btn--primary" type="submit">Check answer</button>
+              <button class="btn btn--quiet" type="button" data-skip>Skip this one</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card card--feature challenge" data-challenge="final" aria-labelledby="c5-title" hidden>
+          <h2 class="challenge__title" id="c5-title" tabindex="-1"><span class="challenge__num" aria-hidden="true">5/5</span><span class="visually-hidden">Challenge 5 of 5: </span>Final lock</h2>
+          <p>Take the first letter inside each flag you’ve captured, in order. Together they spell the key.</p>
+          <ol class="flag-list" data-flag-list></ol>
+          <form class="challenge__form" novalidate>
+            <div class="field">
+              <label class="field__label" for="c5-answer">Key</label>
+              <input class="field__input" id="c5-answer" name="answer" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false">
+            </div>
+            <p class="challenge__hint" id="c5-hint" data-hint hidden><span class="challenge__hint-label">Hint</span> Four letters, read from flag 1 to flag 4. It’s also this site’s accent colour.</p>
+            <div class="challenge__actions">
+              <button class="btn btn--primary" type="submit">Check answer</button>
+              <button class="btn btn--quiet" type="button" data-skip>Skip this one</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card card--feature result" data-result aria-labelledby="result-title" hidden>
+          <h2 class="result__title" id="result-title" tabindex="-1" data-result-title></h2>
+          <svg class="result__stroke brush-stroke" viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path class="brush-stroke__body" d="M6 24C90 14 210 10 330 12C430 14 520 12 594 8C597 10 597 14 592 16C500 22 410 22 320 24C210 26 110 32 10 33C3 32 2 26 6 24Z"/>
+            <path class="brush-stroke__bristle" d="M40 30C160 26 300 22 470 20"/>
+          </svg>
+          <p class="result__message" data-result-message></p>
+          <dl class="result__meta">
+            <div><dt>Flag</dt><dd><code data-result-flag></code></dd></div>
+            <div><dt>Points</dt><dd data-result-points></dd></div>
+          </dl>
+          <button class="btn btn--primary" type="button" data-next></button>
+        </section>
+
+        <section class="card card--intro summary" data-summary aria-labelledby="summary-title" hidden>
+          <h2 class="summary__title" id="summary-title" tabindex="-1">Profile captured</h2>
+          <svg class="summary__stroke brush-stroke" viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path class="brush-stroke__body" d="M6 24C90 14 210 10 330 12C430 14 520 12 594 8C597 10 597 14 592 16C500 22 410 22 320 24C210 26 110 32 10 33C3 32 2 26 6 24Z"/>
+            <path class="brush-stroke__bristle" d="M40 30C160 26 300 22 470 20"/>
+          </svg>
+          <p class="summary__score" data-summary-score></p>
+          <div class="summary__sections" data-summary-sections></div>
+          <div class="actions">
+            <button class="btn btn--primary" type="button" data-restart>Play again</button>
+            <a class="btn" href="about.html">Read the About page</a>
+          </div>
+        </section>
+      </div>
+
+      <aside class="vault" aria-labelledby="vault-title">
+        <h2 class="vault__title" id="vault-title">Profile vault</h2>
+        <ol class="vault__list">
+          <li class="vault__item" data-section="education">
+            <h3 class="vault__name"><svg class="icon icon--stroke vault__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="10" rx="2"/><path class="vault__shackle" d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Education</h3>
+            <p class="vault__lock" data-lock>Locked until challenge 1</p>
+            <div class="vault__redacted" aria-hidden="true" data-lock><span></span><span></span><span></span></div>
+            <div class="vault__content" data-content hidden>
+              <ul class="education-list">
+                <li class="education"><span class="education__school">ADA University</span> —&nbsp;<span class="education__degree">B.Sc. in Computer Engineering</span> <span class="education__years">(2025–2030)</span></li>
+                <li class="education"><span class="education__school">Code Academy</span> —&nbsp;<span class="education__degree">Cybersecurity Training</span> <span class="education__years">(Present)</span></li>
+              </ul>
+            </div>
+          </li>
+          <li class="vault__item" data-section="achievements">
+            <h3 class="vault__name"><svg class="icon icon--stroke vault__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="10" rx="2"/><path class="vault__shackle" d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Achievements</h3>
+            <p class="vault__lock" data-lock>Locked until challenge 2</p>
+            <div class="vault__redacted" aria-hidden="true" data-lock><span></span><span></span><span></span></div>
+            <div class="vault__content" data-content hidden>
+              <ol class="timeline">
+                <li class="timeline__item"><span class="timeline__date">2025</span> — Invited to an official meeting by the local Executive Authority and awarded a Certificate of Achievement for high academic performance</li>
+                <li class="timeline__item"><span class="timeline__date">2025</span> — Scored 656 / 700 on the national university entrance exam (DİM)</li>
+                <li class="timeline__item">Graduated from secondary school with distinction</li>
+              </ol>
+            </div>
+          </li>
+          <li class="vault__item" data-section="tools">
+            <h3 class="vault__name"><svg class="icon icon--stroke vault__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="10" rx="2"/><path class="vault__shackle" d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Tools &amp; Technologies</h3>
+            <p class="vault__lock" data-lock>Locked until challenge 3</p>
+            <div class="vault__redacted" aria-hidden="true" data-lock><span></span><span></span><span></span></div>
+            <div class="vault__content" data-content hidden>
+              <ul class="tags">
+                  <li class="tag">Wireshark</li>
+                  <li class="tag">Nmap</li>
+                  <li class="tag">Burp Suite</li>
+                  <li class="tag">Linux</li>
+                  <li class="tag">Python</li>
+                  <li class="tag">SQL / Database Security</li>
+                  <li class="tag">HTML</li>
+                  <li class="tag">VS Code</li>
+                  <li class="tag">Microsoft Office</li>
+              </ul>
+            </div>
+          </li>
+          <li class="vault__item" data-section="skills">
+            <h3 class="vault__name"><svg class="icon icon--stroke vault__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="10" rx="2"/><path class="vault__shackle" d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Soft Skills</h3>
+            <p class="vault__lock" data-lock>Locked until challenge 4</p>
+            <div class="vault__redacted" aria-hidden="true" data-lock><span></span><span></span><span></span></div>
+            <div class="vault__content" data-content hidden>
+              <ul class="tags">
+                  <li class="tag">Analytical Thinking</li>
+                  <li class="tag">Problem Solving</li>
+                  <li class="tag">Incident Documentation</li>
+                  <li class="tag">Team Collaboration</li>
+              </ul>
+            </div>
+          </li>
+          <li class="vault__item" data-section="languages">
+            <h3 class="vault__name"><svg class="icon icon--stroke vault__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="10" rx="2"/><path class="vault__shackle" d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Languages</h3>
+            <p class="vault__lock" data-lock>Locked until challenge 5</p>
+            <div class="vault__redacted" aria-hidden="true" data-lock><span></span><span></span><span></span></div>
+            <div class="vault__content" data-content hidden>
+              <ul class="tags">
+                  <li class="tag">Azerbaijani</li>
+                  <li class="tag">English</li>
+                  <li class="tag">Russian</li>
+                  <li class="tag">Turkish</li>
+              </ul>
+            </div>
+          </li>
+        </ol>
+      </aside>
+    </div>
+
+    <p class="visually-hidden" role="status" data-live></p>
   </main>
 
   <footer class="site-footer">
@@ -62,5 +298,6 @@
   </footer>
 
   <script src="js/main.js"></script>
+  <script src="js/game.js"></script>
 </body>
 </html>

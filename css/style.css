@@ -27,6 +27,8 @@
   --color-accent-wash: rgb(242 131 171 / 0.12);
   --color-on-accent: #241420;
   --color-support: #f4bf95;         /* apricot */
+  --color-support-wash: rgb(244 191 149 / 0.08);
+  --color-support-line: rgb(244 191 149 / 0.45);
   --color-header-glass: rgb(36 20 32 / 0.82);
   --color-scrim: rgb(36 20 32 / 0.28);
   --color-video-bg: #000;          /* matches the player's letterboxing */
@@ -87,7 +89,9 @@
   --dur-exit: 140ms;
   --dur-enter: 200ms;
   --dur-resolve: 160ms;             /* one decrypted letter settling */
-  --dur-paint: 700ms;               /* the one hero moment: brushstroke */
+  --dur-progress: 320ms;            /* progress bar fill (state change) */
+  --dur-reveal: 300ms;              /* unlocked content fading in */
+  --dur-paint: 700ms;               /* brushstroke reveal (hero, game unlocks) */
   --press-scale: 0.97;
   --menu-shift: -0.5rem;
 
@@ -201,6 +205,11 @@ main {
   width: min(100% - 2 * var(--gutter), var(--content-max));
   margin-inline: auto;
   padding-block: var(--space-7) var(--space-9);
+}
+
+/* The hidden attribute always wins over component display rules */
+[hidden] {
+  display: none !important;
 }
 
 /* Programmatic focus target for the skip link: no ring on the whole page */
@@ -516,6 +525,12 @@ main:focus {
   color: var(--color-on-accent);
 }
 
+/* Low-emphasis action (e.g. "Skip"): no outline until hovered */
+.btn--quiet {
+  border-color: transparent;
+  color: var(--color-text-muted);
+}
+
 @media (hover: hover) and (pointer: fine) {
   .btn:hover {
     border-color: var(--color-accent);
@@ -587,6 +602,43 @@ main:focus {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   line-height: 1.3;
+}
+
+/* Brushstroke: the rose paint mark used for "reveal" moments
+   (Home hero, game unlocks). JS adds --painted, or --painted + --animate. */
+.brush-stroke {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  fill: var(--color-accent);
+}
+
+.brush-stroke__bristle {
+  fill: none;
+  stroke: var(--color-accent-hover);
+  stroke-width: 1.5;
+  opacity: 0.6;
+  vector-effect: non-scaling-stroke;
+}
+
+/* With JS available the stroke waits to be painted; without JS it just shows. */
+@media (scripting: enabled) {
+  .brush-stroke {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+.brush-stroke--painted {
+  clip-path: inset(0 0 0 0);
+}
+
+.brush-stroke--animate {
+  animation: paint-stroke var(--dur-paint) var(--ease-out) both;
+}
+
+@keyframes paint-stroke {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
 }
 
 /* Video facade: thumbnail + play button, swapped for the embed on demand.
@@ -809,39 +861,8 @@ main:focus {
 }
 
 .hero__stroke {
-  width: 100%;
   height: clamp(0.75rem, 0.5rem + 1vw, 1.25rem);
   margin-top: var(--space-2);
-  overflow: visible;
-  fill: var(--color-accent);
-}
-
-.hero__stroke-bristle {
-  fill: none;
-  stroke: var(--color-accent-hover);
-  stroke-width: 1.5;
-  opacity: 0.6;
-  vector-effect: non-scaling-stroke;
-}
-
-/* With JS available the stroke waits to be painted; without JS it just shows. */
-@media (scripting: enabled) {
-  .hero__stroke {
-    clip-path: inset(0 100% 0 0);
-  }
-}
-
-.hero__stroke--painted {
-  clip-path: inset(0 0 0 0);
-}
-
-.hero__stroke--animate {
-  animation: paint-stroke var(--dur-paint) var(--ease-out) both;
-}
-
-@keyframes paint-stroke {
-  from { clip-path: inset(0 100% 0 0); }
-  to { clip-path: inset(0 0 0 0); }
 }
 
 .subtitle {
@@ -1140,7 +1161,7 @@ main:focus {
   }
 
   /* The stroke fades in instead of sweeping across */
-  .hero__stroke--animate {
+  .brush-stroke--animate {
     animation-name: fade-in;
   }
 }

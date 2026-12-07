@@ -114,8 +114,8 @@
 
     function paintStroke(animate) {
       if (!stroke) return;
-      stroke.classList.add('hero__stroke--painted');
-      if (animate) stroke.classList.add('hero__stroke--animate');
+      stroke.classList.add('brush-stroke--painted');
+      if (animate) stroke.classList.add('brush-stroke--animate');
     }
 
     if (played || reduceMotion) {
