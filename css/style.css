@@ -69,6 +69,7 @@
   --radius-lg: 1.5rem;
   --radius-pill: 999px;
   --radius-blob: 47% 53% 44% 56% / 55% 45% 55% 45%; /* hand-cut portrait */
+  --timeline-dot: 0.75rem;
 
   /* Shadows — tinted with the base hue, never neutral grey */
   --shadow-card: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 18px 40px -24px rgb(10 3 8 / 0.8);
@@ -487,6 +488,66 @@ main {
   }
 }
 
+/* Cards ------------------------------------------------------------------ */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: clamp(var(--space-5), 3vw, var(--space-6));
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.card__title {
+  font-size: var(--text-xl);
+}
+
+/* Larger, page-opening card */
+.card--intro {
+  gap: var(--space-5);
+  padding: clamp(var(--space-5), 4vw, var(--space-7));
+  border-radius: var(--radius-lg);
+}
+
+/* Highlighted card: raised surface + rose outline */
+.card--feature {
+  border-color: var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface-raised);
+}
+
+/* Supporting card: outline only, lets its contents carry the colour */
+.card--quiet {
+  background-color: transparent;
+  box-shadow: none;
+}
+
+/* Tags ------------------------------------------------------------------- */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.3;
+}
+
 /* Footer ----------------------------------------------------------------- */
 .site-footer {
   border-top: 1px solid var(--color-border);
@@ -715,34 +776,129 @@ main {
   }
 }
 
-.about-section {
-  margin-bottom: var(--space-6);
+/* About ------------------------------------------------------------------ */
+.about {
+  display: grid;
+  align-content: start;
+  gap: var(--space-5);
 }
 
-.about-section h1,
-.about-section h2 {
-  margin-bottom: var(--space-3);
+.about__intro h1 {
+  font-size: var(--text-3xl);
 }
 
-.achievements-list {
-  margin: 0;
-  padding-left: var(--space-5);
+.about__intro p {
+  font-size: var(--text-lg);
+  line-height: 1.6;
 }
 
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+.education {
+  color: var(--color-text-muted);
+  font-size: var(--text-lg);
+  line-height: 1.5;
+}
+
+.education__school {
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-variation-settings: "SOFT" 60;
+  letter-spacing: -0.01em;
+}
+
+.education__degree {
+  color: var(--color-text);
+}
+
+.education__years {
+  color: var(--color-support);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Achievements timeline: newest first, filled dot marks the latest */
+.timeline {
+  display: grid;
+  gap: var(--space-5);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.tags li {
-  padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
+.timeline__item {
+  position: relative;
+  max-width: var(--measure);
+  padding-left: var(--space-6);
+}
+
+.timeline__item::before {
+  content: "";
+  position: absolute;
+  top: 0.45em;
+  left: 0;
+  width: var(--timeline-dot);
+  height: var(--timeline-dot);
+  border: 2px solid var(--color-accent);
+  border-radius: 50%;
+  background-color: var(--color-surface);
+}
+
+.timeline__item:first-child::before {
+  background-color: var(--color-accent);
+}
+
+/* Connector runs from this dot down to the next one */
+.timeline__item:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: calc(0.45em + var(--timeline-dot) + var(--space-1));
+  bottom: calc(-1 * (var(--space-5) + 0.45em - var(--space-1)));
+  left: calc(var(--timeline-dot) / 2 - 0.5px);
+  width: 1px;
+  background-color: var(--color-border);
+}
+
+.timeline__date {
+  color: var(--color-support);
+  font-family: var(--font-mono);
   font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 40em) {
+  .about {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "intro intro"
+      "education education"
+      "achievements achievements"
+      "tools tools"
+      "skills languages";
+  }
+
+  .about__intro { grid-area: intro; }
+  .about__education { grid-area: education; }
+  .about__achievements { grid-area: achievements; }
+  .about__tools { grid-area: tools; }
+  .about__skills { grid-area: skills; }
+  .about__languages { grid-area: languages; }
+}
+
+@media (min-width: 60em) {
+  .about {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      "intro intro education"
+      "achievements achievements achievements"
+      "tools skills languages";
+  }
+
+  /* Education matches the intro's height: heading on top, school anchored below */
+  .about__education {
+    justify-content: space-between;
+  }
 }
 
 main > h1 {

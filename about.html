@@ -26,57 +26,58 @@
     </nav>
   </header>
 
-  <main>
-    <section class="about-section">
-      <h1>About Me</h1>
+  <main class="about">
+    <section class="card card--intro about__intro" aria-labelledby="about-title">
+      <h1 id="about-title">About Me</h1>
       <p>I'm currently expanding my practical skills through specialized cybersecurity training at Code Academy. I enjoy continuous problem-solving and sharing what I know. Besides that, in my free time I enjoy painting, hanging out with my friends, and tutoring younger students in math.</p>
     </section>
 
-    <section class="about-section">
-      <h2>Education</h2>
-      <p>ADA University — B.Sc. in Computer Engineering (2025–2030)</p>
+    <section class="card card--feature about__education" aria-labelledby="education-title">
+      <h2 id="education-title" class="card__title">Education</h2>
+      <p class="education"><span class="education__school">ADA University</span> — <span class="education__degree">B.Sc. in Computer Engineering</span> <span class="education__years">(2025–2030)</span></p>
     </section>
 
-    <section class="about-section">
-      <h2>Achievements</h2>
-      <ul class="achievements-list">
-        <li>2025 — Invited to an official meeting by the local Executive Authority and awarded a Certificate of Achievement for high academic performance</li>
-        <li>Graduated from secondary school with distinction</li>
+    <section class="card about__achievements" aria-labelledby="achievements-title">
+      <h2 id="achievements-title" class="card__title">Achievements</h2>
+      <ol class="timeline">
+        <li class="timeline__item"><span class="timeline__date">2025</span> — Invited to an official meeting by the local Executive Authority and awarded a Certificate of Achievement for high academic performance</li>
+        <li class="timeline__item"><span class="timeline__date">2025</span> — Scored 656 / 700 on the national university entrance exam (DİM)</li>
+        <li class="timeline__item">Graduated from secondary school with distinction</li>
+      </ol>
+    </section>
+
+    <section class="card card--quiet about__tools" aria-labelledby="tools-title">
+      <h2 id="tools-title" class="card__title">Tools &amp; Technologies</h2>
+      <ul class="tags">
+          <li class="tag">Wireshark</li>
+          <li class="tag">Nmap</li>
+          <li class="tag">Burp Suite</li>
+          <li class="tag">Linux</li>
+          <li class="tag">Python</li>
+          <li class="tag">SQL / Database Security</li>
+          <li class="tag">HTML</li>
+          <li class="tag">VS Code</li>
+          <li class="tag">Microsoft Office</li>
       </ul>
     </section>
 
-    <section class="about-section">
-      <h2>Tools &amp; Technologies</h2>
+    <section class="card card--quiet about__skills" aria-labelledby="skills-title">
+      <h2 id="skills-title" class="card__title">Soft Skills</h2>
       <ul class="tags">
-        <li>Wireshark</li>
-        <li>Nmap</li>
-        <li>Burp Suite</li>
-        <li>Linux</li>
-        <li>Python</li>
-        <li>SQL / Database Security</li>
-        <li>HTML</li>
-        <li>VS Code</li>
-        <li>Microsoft Office</li>
+          <li class="tag">Analytical Thinking</li>
+          <li class="tag">Problem Solving</li>
+          <li class="tag">Incident Documentation</li>
+          <li class="tag">Team Collaboration</li>
       </ul>
     </section>
 
-    <section class="about-section">
-      <h2>Soft Skills</h2>
+    <section class="card card--quiet about__languages" aria-labelledby="languages-title">
+      <h2 id="languages-title" class="card__title">Languages</h2>
       <ul class="tags">
-        <li>Analytical Thinking</li>
-        <li>Problem Solving</li>
-        <li>Incident Documentation</li>
-        <li>Team Collaboration</li>
-      </ul>
-    </section>
-
-    <section class="about-section">
-      <h2>Languages</h2>
-      <ul class="tags">
-        <li>Azerbaijani</li>
-        <li>English</li>
-        <li>Russian</li>
-        <li>Turkish</li>
+          <li class="tag">Azerbaijani</li>
+          <li class="tag">English</li>
+          <li class="tag">Russian</li>
+          <li class="tag">Turkish</li>
       </ul>
     </section>
   </main>
