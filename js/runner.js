@@ -27,7 +27,6 @@
   var finishOverlay = root.querySelector('[data-runner-finish]');
   var finishStats = root.querySelector('[data-finish-stats]');
   var finishList = root.querySelector('[data-finish-list]');
-  var autoRunButton = root.querySelector('[data-runner-autorun]');
   var touchButtons = Array.prototype.slice.call(root.querySelectorAll('[data-touch]'));
   var canvas = stage.querySelector('canvas');
   var ctx = canvas.getContext('2d');
@@ -735,9 +734,7 @@
   function begin() {
     setMode('running');
     stage.focus({ preventScroll: true });
-    announce(autoRun
-      ? 'Running by herself. Jump with Space or the Up arrow.'
-      : 'Go. Hold the Right arrow to run, Space to jump.');
+    announce('Go. Hold the Right arrow to run, Space to jump.');
   }
 
   function pause() {
@@ -833,8 +830,6 @@
   var JUMP_KEYS = [' ', 'Spacebar', 'ArrowUp', 'w', 'W'];
   var RIGHT_KEYS = ['ArrowRight', 'Right', 'd', 'D'];
   var LEFT_KEYS = ['ArrowLeft', 'Left', 'a', 'A'];
-  var AUTORUN_KEY = 'zr-runner-autorun';
-  var autoRun = false;
 
   /* Each held key or touch is its own source, so multi-touch and
      overlapping keys never cancel each other out. */
@@ -859,15 +854,8 @@
     var left = holding('left');
     var right = holding('right');
     if (left && !right) return -1;
-    if (right || autoRun) return left ? 0 : 1;
+    if (right && !left) return 1;
     return 0;
-  }
-
-  function setAutoRun(on, speak) {
-    autoRun = on;
-    autoRunButton.setAttribute('aria-pressed', String(on));
-    try { window.sessionStorage.setItem(AUTORUN_KEY, on ? '1' : '0'); } catch (error) { /* not remembered */ }
-    if (speak) announce(on ? 'Auto-run on. She runs right by herself; you only jump.' : 'Auto-run off. Hold Right or Left to move.');
   }
 
   function typingTarget(el) {
@@ -941,10 +929,6 @@
     });
   });
 
-  autoRunButton.addEventListener('click', function () {
-    setAutoRun(!autoRun, true);
-  });
-
   stage.addEventListener('pointerdown', function (event) {
     if (event.target.closest('.runner__overlay') || event.target.closest('.runner__touch')) return;
     if (mode === 'running') {
@@ -979,7 +963,6 @@
   stage.hidden = false;
   hud.hidden = false;
   allSection.hidden = true;     // without JS the list simply stays visible
-  try { setAutoRun(window.sessionStorage.getItem(AUTORUN_KEY) === '1', false); } catch (error) { setAutoRun(false, false); }
   readPalette();
   resetHero();
   resize();
