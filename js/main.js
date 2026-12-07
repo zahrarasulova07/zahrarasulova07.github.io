@@ -76,6 +76,138 @@
     });
   }
 
+  /* Home hero — the site's one motion moment: the name decrypts letter by
+     letter, then a rose brushstroke is painted beneath it. Plays once per
+     visit; with reduced motion the name is shown as-is and the stroke fades. */
+  var DECRYPT = {
+    glyphs: '01<>/\\{}[]#%&*+=?$_',
+    startDelay: 140,   // ms before the first letter settles
+    stagger: 48,       // ms between letters settling
+    jitter: 40,        // ms of random variation per letter
+    swapEvery: 60,     // ms between glyph changes on unsettled letters
+    fontWait: 500,     // ms max to wait for the display font
+    storageKey: 'zr-intro-played'
+  };
+
+  function randomGlyph() {
+    return DECRYPT.glyphs.charAt(Math.floor(Math.random() * DECRYPT.glyphs.length));
+  }
+
+  function hasPlayed() {
+    try { return window.sessionStorage.getItem(DECRYPT.storageKey) === '1'; }
+    catch (error) { return false; }
+  }
+
+  function markPlayed() {
+    try { window.sessionStorage.setItem(DECRYPT.storageKey, '1'); }
+    catch (error) { /* storage unavailable: the intro may replay, harmless */ }
+  }
+
+  function initHeroIntro() {
+    var title = document.querySelector('[data-decrypt]');
+    if (!title) return;
+
+    var stroke = document.querySelector('.hero__stroke');
+    var text = title.textContent.trim();
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var played = hasPlayed();
+
+    function paintStroke(animate) {
+      if (!stroke) return;
+      stroke.classList.add('hero__stroke--painted');
+      if (animate) stroke.classList.add('hero__stroke--animate');
+    }
+
+    if (played || reduceMotion) {
+      paintStroke(!played);
+      markPlayed();
+      return;
+    }
+    markPlayed();
+
+    /* Screen readers read the plain name; the scramble layer is hidden from them. */
+    var label = document.createElement('span');
+    label.className = 'visually-hidden';
+    label.textContent = text;
+
+    var layer = document.createElement('span');
+    layer.className = 'cipher';
+    layer.setAttribute('aria-hidden', 'true');
+
+    var letters = [];
+    text.split(' ').forEach(function (word, wordIndex) {
+      if (wordIndex > 0) layer.appendChild(document.createTextNode(' '));
+      var wordEl = document.createElement('span');
+      wordEl.className = 'cipher__word';
+
+      Array.from(word).forEach(function (char) {
+        var charEl = document.createElement('span');
+        charEl.className = 'cipher__char cipher__char--pending';
+        var finalEl = document.createElement('span');
+        finalEl.className = 'cipher__final';
+        finalEl.textContent = char;
+        var glyphEl = document.createElement('span');
+        glyphEl.className = 'cipher__glyph';
+        glyphEl.textContent = randomGlyph();
+        charEl.append(finalEl, glyphEl);
+        wordEl.appendChild(charEl);
+
+        letters.push({
+          el: charEl,
+          glyph: glyphEl,
+          settleAt: DECRYPT.startDelay + letters.length * DECRYPT.stagger +
+            Math.random() * DECRYPT.jitter
+        });
+      });
+
+      layer.appendChild(wordEl);
+    });
+
+    title.replaceChildren(label, layer);
+
+    function run() {
+      var startTime = null;
+      var lastSwap = 0;
+      var remaining = letters.length;
+
+      function frame(now) {
+        if (startTime === null) startTime = now;
+        var elapsed = now - startTime;
+        var swap = now - lastSwap >= DECRYPT.swapEvery;
+        if (swap) lastSwap = now;
+
+        letters.forEach(function (letter) {
+          if (!letter.glyph) return;
+          if (elapsed >= letter.settleAt) {
+            letter.glyph.remove();
+            letter.glyph = null;
+            letter.el.classList.remove('cipher__char--pending');
+            remaining -= 1;
+          } else if (swap) {
+            letter.glyph.textContent = randomGlyph();
+          }
+        });
+
+        if (remaining > 0) {
+          window.requestAnimationFrame(frame);
+        } else {
+          paintStroke(true);
+          /* Restore plain text once settled so the font's kerning returns. */
+          window.setTimeout(function () { title.textContent = text; }, 400);
+        }
+      }
+
+      window.requestAnimationFrame(frame);
+    }
+
+    var fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
+    var timeout = new Promise(function (resolve) {
+      window.setTimeout(resolve, DECRYPT.fontWait);
+    });
+    Promise.race([fontsReady, timeout]).then(run);
+  }
+
   initHeader();
   initNav();
+  initHeroIntro();
 })();

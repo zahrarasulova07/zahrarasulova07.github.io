@@ -26,15 +26,28 @@
     </nav>
   </header>
 
-  <main>
+  <main class="home">
     <section class="hero">
-      <img src="assets/images/profile.png" alt="Zahra Rasulova" class="profile-photo">
-      <h1>Zahra Rasulova</h1>
-      <p class="subtitle">Computer Engineering Student · Cybersecurity Enthusiast</p>
-      <p>Hello! I'm Zahra Rasulova, a Computer Engineering student at ADA University who is passionate about cybersecurity. I love understanding how systems, networks, and web applications work — and building secure, reliable digital solutions.</p>
-      <div class="actions">
-        <a href="about.html" class="btn">About me</a>
-        <a href="projects.html" class="btn">My projects</a>
+      <div class="hero__portrait">
+        <picture>
+          <source srcset="assets/images/profile.webp" type="image/webp">
+          <img src="assets/images/profile.png" alt="Zahra Rasulova" class="profile-photo" width="720" height="720" fetchpriority="high">
+        </picture>
+      </div>
+      <div class="hero__text">
+        <div class="hero__name">
+          <h1 class="hero__title" data-decrypt>Zahra Rasulova</h1>
+          <svg class="hero__stroke" viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path class="hero__stroke-body" d="M6 24C90 14 210 10 330 12C430 14 520 12 594 8C597 10 597 14 592 16C500 22 410 22 320 24C210 26 110 32 10 33C3 32 2 26 6 24Z"/>
+            <path class="hero__stroke-bristle" d="M40 30C160 26 300 22 470 20"/>
+          </svg>
+        </div>
+        <p class="subtitle">Computer Engineering Student · Cybersecurity Enthusiast</p>
+        <p class="hero__intro">Hello! I'm Zahra Rasulova, a Computer Engineering student at ADA University who is passionate about cybersecurity. I love understanding how systems, networks, and web applications work — and building secure, reliable digital solutions.</p>
+        <div class="actions">
+          <a href="about.html" class="btn btn--primary">About me</a>
+          <a href="projects.html" class="btn">My projects</a>
+        </div>
       </div>
     </section>
   </main>

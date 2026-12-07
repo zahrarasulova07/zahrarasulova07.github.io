@@ -68,6 +68,7 @@
   --radius-md: 0.875rem;
   --radius-lg: 1.5rem;
   --radius-pill: 999px;
+  --radius-blob: 47% 53% 44% 56% / 55% 45% 55% 45%; /* hand-cut portrait */
 
   /* Shadows — tinted with the base hue, never neutral grey */
   --shadow-card: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 18px 40px -24px rgb(10 3 8 / 0.8);
@@ -79,6 +80,8 @@
   --dur-press: 140ms;
   --dur-exit: 140ms;
   --dur-enter: 200ms;
+  --dur-resolve: 160ms;             /* one decrypted letter settling */
+  --dur-paint: 700ms;               /* the one hero moment: brushstroke */
   --press-scale: 0.97;
   --menu-shift: -0.5rem;
 
@@ -546,22 +549,119 @@ main {
 
 /* 5. Page sections (restyled in later steps)
    ========================================================================== */
+/* Home ------------------------------------------------------------------- */
+.home {
+  display: grid;
+  align-items: center;
+  min-height: calc(100svh - var(--header-height) - 6rem);
+  padding-block: var(--space-6) var(--space-8);
+}
+
 .hero {
+  display: grid;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.hero__portrait {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 13rem);
+}
+
+/* Offset rose outline: a second "coat" of paint behind the portrait */
+.hero__portrait::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 1.5px solid var(--color-accent);
+  border-radius: var(--radius-blob);
+  opacity: 0.7;
+  transform: translate(5%, 4%) rotate(-7deg);
+}
+
+.hero__portrait picture {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius-blob);
+  background-color: var(--color-surface);
+}
+
+/* Slight zoom pushes the source image's own rounded edges outside the frame */
+.profile-photo {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  transform: scale(1.12);
+}
+
+.hero__text {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-3);
+  gap: var(--space-4);
 }
 
-.profile-photo {
-  width: 160px;
-  height: 160px;
-  border-radius: 50%;
-  object-fit: cover;
+.hero__name {
+  width: fit-content;
+  max-width: 100%;
+}
+
+.hero__title {
+  font-size: var(--text-display);
+  line-height: 1;
+  letter-spacing: -0.025em;
+}
+
+.hero__stroke {
+  width: 100%;
+  height: clamp(0.75rem, 0.5rem + 1vw, 1.25rem);
+  margin-top: var(--space-2);
+  overflow: visible;
+  fill: var(--color-accent);
+}
+
+.hero__stroke-bristle {
+  fill: none;
+  stroke: var(--color-accent-hover);
+  stroke-width: 1.5;
+  opacity: 0.6;
+  vector-effect: non-scaling-stroke;
+}
+
+/* With JS available the stroke waits to be painted; without JS it just shows. */
+@media (scripting: enabled) {
+  .hero__stroke {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+.hero__stroke--painted {
+  clip-path: inset(0 0 0 0);
+}
+
+.hero__stroke--animate {
+  animation: paint-stroke var(--dur-paint) var(--ease-out) both;
+}
+
+@keyframes paint-stroke {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
 }
 
 .subtitle {
+  color: var(--color-support);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.hero__intro {
+  max-width: 36rem;
   color: var(--color-text-muted);
+  font-size: var(--text-lg);
+  line-height: 1.6;
 }
 
 .actions {
@@ -569,6 +669,50 @@ main {
   flex-wrap: wrap;
   gap: var(--space-3);
   margin-top: var(--space-3);
+}
+
+/* Decrypt effect (built by js/main.js; screen readers get the plain name) */
+.cipher__word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.cipher__char {
+  position: relative;
+  display: inline-block;
+}
+
+.cipher__final {
+  transition: opacity var(--dur-resolve) ease;
+}
+
+.cipher__char--pending .cipher__final {
+  opacity: 0;
+}
+
+.cipher__glyph {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--color-support);
+  font-family: var(--font-mono);
+  font-size: 0.6em;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+@media (min-width: 52em) {
+  .hero {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
+    gap: var(--space-8);
+  }
+
+  .hero__portrait {
+    order: 2;
+    justify-self: end;
+    width: min(100%, 24rem);
+  }
 }
 
 .about-section {
@@ -645,4 +789,13 @@ main > h1 {
   .nav__link::after {
     transition: none;
   }
+
+  /* The stroke fades in instead of sweeping across */
+  .hero__stroke--animate {
+    animation-name: fade-in;
+  }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
 }
