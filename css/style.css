@@ -243,10 +243,43 @@ main {
 .nav {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
   width: min(100% - 2 * var(--gutter), var(--content-max));
   min-height: var(--header-height);
   margin-inline: auto;
+}
+
+.monogram {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+  margin-left: calc(var(--space-2) * -1);
+  border-radius: var(--radius-sm);
+  color: var(--color-accent);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-style: italic;
+  font-weight: 500;
+  font-variation-settings: "SOFT" 100;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  transition:
+    color var(--dur-exit) ease,
+    transform var(--dur-press) var(--ease-out);
+}
+
+.monogram:active {
+  transform: scale(var(--press-scale));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .monogram:hover {
+    color: var(--color-accent-hover);
+    transition-duration: var(--dur-enter), var(--dur-press);
+  }
 }
 
 .nav__list {
